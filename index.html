@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakaway Ride</title>
+<style>
+/* Breakaway Ride: dark game UI, one accent, difficulty colors carry meaning */
+:root{--bg:#0d1117;--panel:#161d29;--panel2:#1e2736;--line:#2c3850;--text:#eef2f8;--dim:#93a0b8;--accent:#ffcf3f;
+--easy:#35b37e;--normal:#4a90e2;--hard:#f08a3c;--legend:#a56bf5;--bad:#ef5b5b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 16px;min-height:44px}
+button:active{transform:scale(.98)}
+h1,h2,h3{margin:0}
+.screen{display:none;min-height:100%;padding:18px;max-width:980px;margin:0 auto}
+.screen.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dim{color:var(--dim)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.02em}.logo span{color:var(--accent)}
+.chip{border-radius:999px;padding:8px 14px;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sel{outline:3px solid var(--accent);outline-offset:1px;border-color:transparent}
+#addRider input,#pinAsk input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:150px}
+.status{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:#56617a}.dot.ok{background:var(--easy)}.dot.demo{background:var(--accent)}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.map{padding:0;overflow:hidden;text-align:left;border-radius:14px}
+.map svg{display:block;width:100%;height:70px}
+.map b{display:block;padding:8px 12px 0}.map small{display:block;padding:0 12px 10px;color:var(--dim)}
+.diffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.diff{text-align:left;border-left-width:6px}
+.diff b{display:block;font-size:17px}.diff small{display:block;color:var(--dim)}
+.go{width:100%;background:var(--accent);color:#1a1300;font-weight:800;font-size:20px;border:0;padding:16px}
+.go:disabled{opacity:.4}
+</style>
+<section class="screen on" id="home">
+  <div class="top">
+    <div class="logo">Breakaway <span>Ride</span></div>
+    <div class="row"><button id="unitBtn"></button><button id="boardBtn">🏆 Leaderboard</button></div>
+  </div>
+  <div class="card"><h3>1 · Who's riding?</h3>
+    <div class="row" id="riders"></div>
+    <form class="row" id="pinAsk" style="margin-top:10px;display:none"><b id="pinWho"></b><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off" style="width:90px"><button>Unlock</button></form>
+    <form class="row" id="addRider" style="margin-top:10px"><input id="riderName" maxlength="14" placeholder="New rider name" autocomplete="off"><input id="riderPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off" style="width:120px"><button>+ Add rider</button></form>
+    <div class="small dim" id="syncTxt" style="margin-top:10px"></div>
+  </div>
+  <div class="card"><h3>2 · Bike</h3>
+    <div class="status"><span class="dot" id="bikeDot"></span><span id="bikeTxt">Not connected</span></div>
+    <div class="small dim" id="bikeHint" style="margin:6px 0 10px">Pedal a few turns to wake the bike, close the Yesoul app, then connect.</div>
+    <div class="row"><button id="btBike">Connect bike</button><button id="btHr">Connect heart-rate strap</button><button id="btDemo">Demo mode (no bike)</button></div>
+  </div>
+  <div class="card"><h3>3 · Map</h3><div class="maps" id="maps"></div></div>
+  <div class="card"><h3>4 · Difficulty — sets rival speed and your knob</h3><div class="diffs" id="diffs"></div></div>
+  <div class="card"><h3>5 · Race length</h3><div class="row" id="dists"></div></div>
+  <button class="go" id="goBtn">Start race</button>
+  <p class="small dim" id="goHint" style="text-align:center"></p>
+</section>
+
+<!-- ============ RACE ============ -->
+<style>
+#race{padding:0;max-width:none;position:fixed;inset:0;background:#000}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(98vw,1100px);height:auto;pointer-events:none}
+#raceTop{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap}
+#raceTop button{background:rgba(13,17,23,.75)}
+#msg{position:absolute;top:26%;left:0;right:0;text-align:center;font-size:clamp(34px,9vw,90px);font-weight:900;text-shadow:0 4px 18px #000;pointer-events:none}
+#demoCtl{position:absolute;top:64px;left:10px;background:rgba(13,17,23,.8);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:none;width:min(300px,70vw)}
+#demoCtl label{display:block;font-size:13px;color:var(--dim)}#demoCtl input{width:100%}
+</style>
+<section class="screen" id="race">
+  <canvas id="gl"></canvas>
+  <canvas id="hud" width="1400" height="340"></canvas>
+  <div id="msg"></div>
+  <div id="raceTop"><button id="endBtn">✕ End ride</button><button id="camBtn">🎥 View</button><button id="vrBtn" hidden>🥽 Enter VR</button><button id="startBtn">▶ Start</button></div>
+  <div id="demoCtl"><label>Demo speed <b id="dSpdV"></b><input type="range" id="dSpd" min="0" max="45" value="0"></label><label>Demo knob <b id="dKnobV"></b><input type="range" id="dKnob" min="0" max="100" value="30"></label></div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<style>
+.place{font-size:54px;font-weight:900;line-height:1}
+.badge{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:700;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+#chart{width:100%;height:auto;display:block}
+</style>
+<section class="screen" id="result">
+  <div class="top"><div class="logo">Ride <span>complete</span></div></div>
+  <div class="card"><div class="place" id="rPlace"></div><div id="rSub" class="dim" style="margin:6px 0 12px"></div><div id="rBadge"></div><p class="small dim" id="rWhy"></p></div>
+  <div class="card"><h3>Your numbers</h3><div class="stats" id="rStats"></div></div>
+  <div class="card"><h3>Speed (white) · knob (colored) · knob target (dashed)</h3><canvas id="chart" width="900" height="260"></canvas></div>
+  <div class="row"><button class="go" id="againBtn" style="flex:1">Ride again</button><button id="rBoardBtn">🏆 Leaderboard</button></div>
+</section>
+
+<!-- ============ LEADERBOARD ============ -->
+<style>
+.lb{display:grid;grid-template-columns:34px 1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lb:last-child{border-bottom:0}
+.rank{font-size:22px;font-weight:800;color:var(--dim)}
+.bar{grid-column:2/4;height:16px;border-radius:8px;background:var(--panel2);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.ride{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ride:last-child{border-bottom:0}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;color:#fff}
+</style>
+<section class="screen" id="board">
+  <div class="top"><div class="logo">Leader<span>board</span></div><button id="backBtn">← Back</button></div>
+  <div class="card"><h3>Total distance by rider</h3><div id="lbRows"></div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--easy)"></i>Easy</span><span><i style="background:var(--normal)"></i>Normal</span><span><i style="background:var(--hard)"></i>Difficult</span><span><i style="background:var(--legend)"></i>Legendary</span><span><i style="background:#56617a"></i>Not confirmed</span></div>
+    <p class="small dim">Bar colors show the difficulty the bike's knob reading confirmed, not just the one picked.</p></div>
+  <div class="card"><h3>Ride log</h3><div id="rideRows"></div></div>
+  <div class="row"><button id="csvBtn">Copy ride log (CSV)</button><button id="delBtn">Remove selected rider</button></div>
+  <p class="small dim">Riders and rides are shared with every device that opens this game. Demo rides stay on this device.</p>
+</section>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:none;z-index:9;max-width:90vw"></div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4200)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+
+/* ---------- game rules ---------- */
+const CLIMB=10, TOL=2, NEED=0.85;            // +10 knob on climbs, 2 levels of slack, 85% of ride on target
+const DIFF={
+  easy:  {name:'Easy',     knob:20,v:[17,21],color:'#35b37e'},
+  normal:{name:'Normal',   knob:35,v:[22,26],color:'#4a90e2'},
+  hard:  {name:'Difficult',knob:50,v:[27,31],color:'#f08a3c'},
+  legend:{name:'Legendary',knob:65,v:[32,37],color:'#a56bf5'}};
+const ORDER=['easy','normal','hard','legend'];
+const MAPS={
+  coast: {name:'Coastal Road', tag:'Mostly flat',  seed:11,wob:.10,base:5, el:[[4,2,.4]],            sky:['#3d8fe0','#bfe3ff'],fog:'#bfe3ff',ground:'#6fb35a',far:'#5a9a4c',verge:'#d8c690',rough:[2.5,.3],drop:-2.2,sea:true,props:[['palm',170],['rock',40]]},
+  forest:{name:'Pine Forest',  tag:'Rolling hills',seed:23,wob:.16,base:12,el:[[6,2,1.1],[2,4,.3]],  sky:['#4f86c6','#d6e6f2'],fog:'#cfe0e8',ground:'#3f7d3a',far:'#2f6030',verge:'#5c8f46',rough:[2.8,2.8],drop:0,props:[['pine',620],['rock',50]]},
+  desert:{name:'Desert Canyon',tag:'One long climb',seed:37,wob:.14,base:18,el:[[14,1,.2],[3,3,1.3]],sky:['#e58a3a','#ffe0b0'],fog:'#f5d3a4',ground:'#d49a5c',far:'#b9673a',verge:'#e0b070',rough:[4,5],drop:0,props:[['cactus',160],['rock',260]]},
+  alpine:{name:'Alpine Pass',  tag:'Big mountains', seed:51,wob:.15,base:30,el:[[22,1,2.2],[6,3,.6]],sky:['#2f6fd0','#dff0ff'],fog:'#dbe9f5',ground:'#5f9a55',far:'#7c8792',verge:'#86a86a',rough:[6,7],drop:0,snow:58,props:[['pine',420],['rock',180]]}};
+const LAP=1609.34;
+const elevU=(m,u)=>m.base+m.el.reduce((s,[a,f,p])=>s+a*Math.sin(2*Math.PI*f*u+p),0);
+
+/* ---------- storage (falls back to memory if the browser refuses) ---------- */
+const KEY='breakaway.v1';
+let store={riders:[],rides:[],unlocked:{},pend:{gone:[]},set:{unit:'mi',rider:null,map:'coast',diff:'normal',laps:2,cam:'chase'}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.riders){store.riders=s.riders;store.rides=s.rides||[];store.unlocked=s.unlocked||{};if(s.pend&&Array.isArray(s.pend.gone))store.pend=s.pend;Object.assign(store.set,s.set||{})}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+const RCOL=['#ff5d73','#3fc1c9','#ffcf3f','#a56bf5','#35b37e','#f08a3c','#4a90e2','#e879c0'];
+const mi=()=>store.set.unit==='mi';
+const fSpd=k=>(mi()?k*0.621371:k).toFixed(1), uSpd=()=>mi()?'mph':'km/h';
+const fDist=m=>(mi()?m/1609.34:m/1000).toFixed(2), uDist=()=>mi()?'mi':'km';
+const fTime=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- shared leaderboard (Firebase Realtime Database, plain REST) ---------- */
+const DB='https://breakaway-2bf87-default-rtdb.firebaseio.com/breakaway';
+const api=(p,m,b)=>fetch(DB+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+const num=v=>typeof v==='number'&&isFinite(v)?v:0,vals=o=>o?Object.values(o).filter(x=>x&&typeof x==='object'):[],okId=s=>/^[\w-]{1,40}$/.test(s);
+function cleanRider(r){if(typeof r.id!=='string'||!okId(r.id)||typeof r.name!=='string'||!r.name.trim())return null;
+  return{id:r.id,name:r.name.trim().slice(0,14),color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#93a0b8',pin:typeof r.pin==='string'?r.pin.slice(0,64):''}}
+function cleanRide(x){const id=String(x.id),lv=v=>ORDER.includes(v)||v==='none'?v:'unknown';
+  if(!okId(id)||!MAPS[x.map]||!DIFF[x.diff]||typeof x.rider!=='string')return null;
+  return{id,t:num(x.t),rider:x.rider,map:x.map,diff:x.diff,confirmed:lv(x.confirmed),verified:x.verified===true,credit:lv(x.credit),pct:x.pct==null?null:num(x.pct),dist:num(x.dist),time:num(x.time),place:x.place==null?null:Math.round(num(x.place)),of:Math.round(num(x.of))||6,dnf:x.dnf===true,
+    avgV:num(x.avgV),maxV:num(x.maxV),avgCad:num(x.avgCad),avgPow:x.avgPow==null?null:num(x.avgPow),avgRes:x.avgRes==null?null:num(x.avgRes),kcal:x.kcal==null?null:num(x.kcal),demo:false}}
+async function hashPin(id,pin){const s='breakaway:'+id+':'+pin;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)}
+  catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return'x'+h.toString(16)}}
+let syncing=false,syncMsg='Shared leaderboard: connecting…';
+async function sync(){
+  if(syncing)return;syncing=true;
+  try{
+    const d=await api('')||{},gone=Object.assign({},d.gone),cr={},cx={};
+    vals(d.riders).forEach(r=>{r=cleanRider(r);if(r)cr[r.id]=r});
+    vals(d.rides).forEach(x=>{x=cleanRide(x);if(x)cx[x.id]=x});
+    for(const id of store.pend.gone){gone[id]=true;await api('/gone/'+id,'PUT',true);if(cr[id]){await api('/riders/'+id,'DELETE');delete cr[id]}}
+    store.pend.gone=[];
+    for(const x of Object.values(cx))if(gone[x.rider]){api('/rides/'+x.id,'DELETE').catch(()=>{});delete cx[x.id]}
+    store.riders=store.riders.filter(r=>!gone[r.id]);
+    for(const r of store.riders)if(!cr[r.id]){await api('/riders/'+r.id,'PUT',r);cr[r.id]=r}
+    Object.values(cr).forEach(r=>{const i=store.riders.findIndex(x=>x.id===r.id);if(i<0)store.riders.push(r);else Object.assign(store.riders[i],r)});
+    store.rides=store.rides.filter(x=>!gone[x.rider]);
+    for(const x of store.rides)if(!x.demo&&!cx[String(x.id)]){const c=Object.assign({},x,{id:String(x.id)});delete c.samples;await api('/rides/'+c.id,'PUT',c)}
+    const have=new Set(store.rides.map(x=>String(x.id)));
+    Object.values(cx).forEach(x=>{if(!have.has(x.id))store.rides.push(x)});
+    store.rides.sort((a,b)=>a.t-b.t);
+    if(store.set.rider&&!store.riders.some(r=>r.id===store.set.rider))store.set.rider=null;
+    syncMsg='☁ Shared leaderboard: up to date';save();
+  }catch(e){syncMsg='Shared leaderboard: offline right now. Rides stay on this device and upload later.'}
+  syncing=false;refresh();
+}
+function refresh(){drawRiders();drawGo();if($('board').classList.contains('on'))drawBoard()}
+addEventListener('online',()=>sync());
+
+/* ---------- bike over Bluetooth (FTMS) ---------- */
+const UU=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
+const bike={on:false,demo:false,speed:0,cad:0,power:null,res:null,hr:null,tSpeed:0,name:''};
+function parseIBD(dv){
+  try{let f=dv.getUint16(0,true),o=2;
+    const u16=()=>{const v=dv.getUint16(o,true);o+=2;return v},s16=()=>{const v=dv.getInt16(o,true);o+=2;return v},u8=()=>dv.getUint8(o++);
+    if(!(f&1)){const v=u16();if(v!==0xFFFF){bike.speed=v/100;bike.tSpeed=performance.now()}}
+    if(f&2)o+=2;
+    if(f&4){const v=u16();if(v!==0xFFFF)bike.cad=v/2}
+    if(f&8)o+=2;
+    if(f&16)o+=3;
+    if(f&32){let v=s16();if(v!==0x7FFF&&v>=0){if(v>150)v/=10;bike.res=v}}
+    if(f&64){const v=s16();if(v!==0x7FFF)bike.power=v}
+    if(f&128)o+=2;
+    if(f&256)o+=5;
+    if(f&512){const v=u8();if(v&&v!==255&&!bike.strap)bike.hr=v}
+  }catch(e){}
+}
+async function openBike(){
+  const s=await bike.dev.gatt.connect();
+  const svc=await s.getPrimaryService(UU(0x1826));
+  const ch=await svc.getCharacteristic(UU(0x2ad2));
+  ch.addEventListener('characteristicvaluechanged',e=>parseIBD(e.target.value));
+  await ch.startNotifications();
+  bike.on=true;bike.demo=false;bike.name=bike.dev.name||'Bike';drawBike();
+}
+async function connectBike(){
+  if(!navigator.bluetooth){toast("This browser can't use Bluetooth. iPad: open this page in the WebBLE browser. PC: use Chrome or Edge.");return}
+  try{
+    bike.dev=await navigator.bluetooth.requestDevice({filters:[{services:[UU(0x1826)]},{namePrefix:'YESOUL'},{namePrefix:'YS'}],optionalServices:[UU(0x1826)]});
+    bike.dev.addEventListener('gattserverdisconnected',()=>{bike.on=false;drawBike();retry(0)});
+    await openBike();toast('Connected to '+bike.name);
+  }catch(e){if(e.name!=='NotFoundError')toast(e.name==='SecurityError'?'Bluetooth is blocked in this viewer. Open the hosted page directly in Chrome, Edge or WebBLE.':'Could not connect: '+e.message)}
+}
+function retry(n){if(bike.on||!bike.dev||n>20)return;setTimeout(()=>openBike().catch(()=>retry(n+1)),2500)}
+async function connectHr(){
+  if(!navigator.bluetooth){toast("This browser can't use Bluetooth.");return}
+  try{const d=await navigator.bluetooth.requestDevice({filters:[{services:[UU(0x180d)]}]});
+    const s=await d.gatt.connect(),svc=await s.getPrimaryService(UU(0x180d)),ch=await svc.getCharacteristic(UU(0x2a37));
+    ch.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;bike.hr=(v.getUint8(0)&1)?v.getUint16(1,true):v.getUint8(1);bike.strap=true});
+    await ch.startNotifications();toast('Heart-rate strap connected');
+  }catch(e){if(e.name!=='NotFoundError')toast('Heart-rate strap: '+e.message)}
+}
+function readBike(){
+  if(bike.demo){const v=+$('dSpd').value,r=+$('dKnob').value;return{v,cad:v*2.7,power:v>0?Math.round(v*2.7*(0.35+r*0.018)):0,res:r,hr:bike.hr}}
+  const fresh=performance.now()-bike.tSpeed<5000;
+  return{v:bike.on&&fresh?bike.speed:0,cad:fresh?bike.cad:0,power:bike.power,res:bike.res,hr:bike.hr}
+}
+
+/* ---------- home screen ---------- */
+function drawRiders(){
+  const box=$('riders');box.innerHTML='';
+  if(!store.riders.length)box.innerHTML='<span class="dim">Add a rider to get started.</span>';
+  store.riders.forEach(r=>{const b=document.createElement('button');b.className='chip'+(store.set.rider===r.id?' sel':'');
+    b.innerHTML='<i style="background:'+r.color+'"></i>'+esc(r.name)+(r.pin&&!store.unlocked[r.id]?' 🔒':'');
+    b.onclick=()=>{if(r.pin&&!store.unlocked[r.id]){pinFor=r.id;$('pinWho').textContent='PIN for '+r.name+':';$('pinAsk').style.display='flex';$('pinIn').value='';$('pinIn').focus();return}
+      $('pinAsk').style.display='none';store.set.rider=r.id;save();drawRiders();drawGo()};box.appendChild(b)});
+  $('syncTxt').textContent=syncMsg;
+}
+let pinFor=null;
+$('pinAsk').onsubmit=async e=>{e.preventDefault();const r=store.riders.find(r=>r.id===pinFor);if(!r)return;
+  if(await hashPin(r.id,$('pinIn').value)!==r.pin){toast('Wrong PIN.');$('pinIn').value='';return}
+  store.unlocked[r.id]=1;store.set.rider=r.id;save();$('pinAsk').style.display='none';drawRiders();drawGo()};
+function drawBike(){
+  $('bikeDot').className='dot'+(bike.on?' ok':bike.demo?' demo':'');
+  $('bikeTxt').textContent=bike.on?'Connected: '+bike.name:bike.demo?'Demo mode: sliders stand in for the bike':'Not connected';
+  $('btDemo').textContent=bike.demo?'Leave demo mode':'Demo mode (no bike)';drawGo();
+}
+function mapSvg(m){let p='';const ys=[];for(let i=0;i<=60;i++)ys.push(elevU(m,i/60));const lo=Math.min(...ys)-3,hi=Math.max(Math.max(...ys),lo+30);
+  ys.forEach((y,i)=>p+=(i?'L':'M')+(i*200/60).toFixed(1)+' '+(64-(y-lo)/(hi-lo)*50).toFixed(1));
+  return '<svg viewBox="0 0 200 70" preserveAspectRatio="none"><defs><linearGradient id="g'+m.seed+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+m.sky[0]+'"/><stop offset="1" stop-color="'+m.sky[1]+'"/></linearGradient></defs><rect width="200" height="70" fill="url(#g'+m.seed+')"/><path d="'+p+'L200 70L0 70Z" fill="'+m.ground+'"/></svg>'}
+function drawSetup(){
+  $('unitBtn').textContent=mi()?'Units: miles':'Units: km';
+  const mp=$('maps');mp.innerHTML='';
+  Object.entries(MAPS).forEach(([id,m])=>{const b=document.createElement('button');b.className='map'+(store.set.map===id?' sel':'');b.innerHTML=mapSvg(m)+'<b>'+m.name+'</b><small>'+m.tag+'</small>';b.onclick=()=>{store.set.map=id;save();drawSetup()};mp.appendChild(b)});
+  const df=$('diffs');df.innerHTML='';
+  ORDER.forEach(id=>{const d=DIFF[id],b=document.createElement('button');b.className='diff'+(store.set.diff===id?' sel':'');b.style.borderLeftColor=d.color;
+    b.innerHTML='<b>'+d.name+'</b><small>Knob '+d.knob+'+ · climbs '+(d.knob+CLIMB)+'+</small><small>Rivals '+fSpd(d.v[0])+'–'+fSpd(d.v[1])+' '+uSpd()+'</small>';b.onclick=()=>{store.set.diff=id;save();drawSetup()};df.appendChild(b)});
+  const ds=$('dists');ds.innerHTML='';
+  [1,2,3,5].forEach(n=>{const b=document.createElement('button');b.className=store.set.laps===n?'sel':'';b.textContent=n+(n>1?' laps · ':' lap · ')+fDist(n*LAP)+' '+uDist();b.onclick=()=>{store.set.laps=n;save();drawSetup()};ds.appendChild(b)});
+}
+function drawGo(){const r=store.riders.find(r=>r.id===store.set.rider),ok=r&&(bike.on||bike.demo);$('goBtn').disabled=!ok;
+  $('goHint').textContent=!r?'Pick or add a rider first.':!(bike.on||bike.demo)?'Connect the bike, or turn on demo mode to try it.':bike.demo?'Demo rides are not added to the leaderboard.':''}
+$('addRider').onsubmit=async e=>{e.preventDefault();const n=$('riderName').value.trim(),p=$('riderPin').value;if(!n)return;
+  if(!/^\d{4}$/.test(p)){toast('Choose a 4-digit PIN for this rider.');return}
+  if(store.riders.some(r=>r.name.toLowerCase()===n.toLowerCase())){toast('That name is taken.');return}
+  const id='r'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+  const r={id,name:n,color:RCOL[store.riders.length%RCOL.length],pin:await hashPin(id,p)};store.riders.push(r);store.unlocked[id]=1;store.set.rider=id;$('riderName').value='';$('riderPin').value='';save();drawRiders();drawGo();sync()};
+$('unitBtn').onclick=()=>{store.set.unit=mi()?'km':'mi';save();drawSetup()};
+$('btBike').onclick=connectBike;$('btHr').onclick=connectHr;
+$('btDemo').onclick=()=>{bike.demo=!bike.demo;drawBike()};
+$('boardBtn').onclick=$('rBoardBtn').onclick=()=>{drawBoard();show('board');sync()};
+$('backBtn').onclick=$('againBtn').onclick=()=>{drawRiders();drawSetup();drawGo();show('home')};
+drawRiders();drawSetup();drawBike();sync();
+
+/* ---------- leaderboard + log ---------- */
+const creditOf=r=>r.demo?null:r.credit;
+function drawBoard(){
+  const rows=store.riders.map(r=>{const rides=store.rides.filter(x=>x.rider===r.id&&!x.demo),seg={easy:0,normal:0,hard:0,legend:0,none:0};
+    rides.forEach(x=>seg[ORDER.includes(x.credit)?x.credit:'none']+=x.dist);
+    return{r,rides,seg,total:rides.reduce((s,x)=>s+x.dist,0),wins:rides.filter(x=>x.place===1).length}}).sort((a,b)=>b.total-a.total);
+  const max=Math.max(1,...rows.map(x=>x.total));
+  $('lbRows').innerHTML=rows.length?rows.map((x,i)=>'<div class="lb"><div class="rank">'+(i+1)+'</div><div><b style="color:'+x.r.color+'">'+esc(x.r.name)+'</b> <span class="dim small">'+x.rides.length+' rides · '+x.wins+' wins</span></div><div><b>'+fDist(x.total)+'</b> '+uDist()+'</div><div class="bar">'+
+    [...ORDER,'none'].map(k=>'<i style="width:'+(x.seg[k]/max*100)+'%;background:'+(DIFF[k]?DIFF[k].color:'#56617a')+'"></i>').join('')+'</div></div>').join(''):'<span class="dim">No riders yet.</span>';
+  const name=id=>{const r=store.riders.find(r=>r.id===id);return r?r.name:'Removed rider'};
+  const list=store.rides.slice().reverse().slice(0,40);
+  $('rideRows').innerHTML=list.length?list.map(x=>{const d=DIFF[x.diff];
+    return '<div class="ride"><div><b>'+esc(name(x.rider))+'</b> · '+MAPS[x.map].name+' <span class="tag" style="background:'+d.color+'">'+d.name+'</span> '+(x.demo?'<span class="tag" style="background:#56617a">demo</span>':x.verified?'<span class="tag" style="background:var(--easy)">✓ confirmed</span>':'<span class="tag" style="background:#56617a">not confirmed</span>')+'</div><div><b>'+(x.dnf?'Ended early':ord(x.place)+' of '+x.of)+'</b></div><div class="dim">'+new Date(x.t).toLocaleDateString()+' · '+fDist(x.dist)+' '+uDist()+' · '+fTime(x.time)+' · avg '+fSpd(x.avgV)+' '+uSpd()+(x.avgCad?' · '+Math.round(x.avgCad)+' rpm':'')+(x.avgPow?' · '+Math.round(x.avgPow)+' W':'')+(x.avgRes!=null?' · knob '+Math.round(x.avgRes):'')+'</div><div></div></div>'}).join(''):'<span class="dim">No rides yet.</span>';
+  $('delBtn').textContent='Remove selected rider';$('delBtn').dataset.arm='';
+}
+const ord=n=>n+(['th','st','nd','rd'][n%10>3||Math.floor(n/10)%10===1?0:n%10]||'th');
+$('csvBtn').onclick=async()=>{const name=id=>(store.riders.find(r=>r.id===id)||{name:'removed'}).name;
+  const csv=['date,rider,map,difficulty,confirmed_level,verified,place,distance_m,time_s,avg_speed_kmh,max_speed_kmh,avg_cadence_rpm,avg_power_w,avg_knob,pct_on_target,kcal,demo'].concat(store.rides.map(x=>[new Date(x.t).toISOString(),JSON.stringify(name(x.rider)),x.map,x.diff,x.confirmed,x.verified,x.dnf?'DNF':x.place,Math.round(x.dist),Math.round(x.time),x.avgV.toFixed(2),x.maxV.toFixed(2),x.avgCad?x.avgCad.toFixed(0):'',x.avgPow?x.avgPow.toFixed(0):'',x.avgRes!=null?x.avgRes.toFixed(0):'',x.pct!=null?Math.round(x.pct*100):'',x.kcal||'',x.demo].join(','))).join('\n');
+  try{await navigator.clipboard.writeText(csv);toast('Ride log copied. Paste it into a spreadsheet.')}catch(e){toast('Copy was blocked by this browser.')}};
+$('delBtn').onclick=()=>{const b=$('delBtn'),r=store.riders.find(r=>r.id===store.set.rider);if(!r){toast('Select a rider on the home screen first.');return}
+  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to remove '+r.name+' and their rides from every device';return}
+  store.riders=store.riders.filter(x=>x!==r);store.rides=store.rides.filter(x=>x.rider!==r.id);store.pend.gone.push(r.id);store.set.rider=null;save();drawBoard();sync()};
+
+/* ---------- 3D world ---------- */
+let THREE=null;
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js')}catch(e){$('goHint').textContent='The 3D engine could not load. Check the internet connection and reload.'}
+const W={};                       // renderer, scene, rig, camera...
+const G={state:'idle'};           // race state
+const rnd=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rgb=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
+
+function grid(N,M,fn){
+  const pos=new Float32Array(N*M*3),col=new Float32Array(N*M*3),idx=[],t=[0,0,0,1,1,1];
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){fn(i,j,t);const k=(i*M+j)*3;pos[k]=t[0];pos[k+1]=t[1];pos[k+2]=t[2];col[k]=t[3];col[k+1]=t[4];col[k+2]=t[5]}
+  for(let i=0;i<N;i++){const i2=(i+1)%N;for(let j=0;j<M-1;j++){const a=i*M+j,b=i2*M+j,c=i2*M+j+1,d=i*M+j+1;idx.push(a,b,d,b,c,d)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+const OFF=[-110,-60,-22,-6,6,22,60,160,420];   // metres from road centre; negative = inside the loop
+function buildTrack(m){
+  const r=rnd(m.seed),n=14,R=LAP/(2*Math.PI),pts=[];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=R*(1+m.wob*(r()*2-1));pts.push(new THREE.Vector3(Math.cos(a)*rr,0,Math.sin(a)*rr))}
+  let c=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.5);const k=LAP/c.getLength();pts.forEach(p=>p.multiplyScalar(k));
+  c=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.5);c.arcLengthDivisions=3000;
+  const N=640,sp=c.getSpacedPoints(N),T={N,px:[],py:[],pz:[],tx:[],tz:[],sx:[],sz:[],grade:[],climb:[],H:new Float32Array(N*OFF.length)};
+  const ds=LAP/N;let cx=0,cz=0;
+  for(let i=0;i<N;i++){T.px[i]=sp[i].x;T.pz[i]=sp[i].z;T.py[i]=elevU(m,i/N);cx+=sp[i].x/N;cz+=sp[i].z/N}
+  let dot=0;
+  for(let i=0;i<N;i++){const a=(i+N-1)%N,b=(i+1)%N;let tx=T.px[b]-T.px[a],tz=T.pz[b]-T.pz[a];const l=Math.hypot(tx,tz);tx/=l;tz/=l;T.tx[i]=tx;T.tz[i]=tz;T.sx[i]=tz;T.sz[i]=-tx;
+    dot+=T.sx[i]*(T.px[i]-cx)+T.sz[i]*(T.pz[i]-cz);T.grade[i]=(T.py[b]-T.py[a])/(2*ds)}
+  if(dot<0)for(let i=0;i<N;i++){T.sx[i]*=-1;T.sz[i]*=-1}
+  for(let i=0;i<N;i++)T.climb[i]=T.grade[i]>0.018;
+  for(let pass=0;pass<2;pass++){let i=0;while(i<N){let j=i;while(j<N&&T.climb[j]===T.climb[i])j++;const len=j-i;
+    if(pass===0&&!T.climb[i]&&len<10&&i>0&&j<N)for(let q=i;q<j;q++)T.climb[q]=true;
+    if(pass===1&&T.climb[i]&&len<24)for(let q=i;q<j;q++)T.climb[q]=false;i=j}}
+  const s1=r()*6,s2=r()*6,P=2*Math.PI;
+  for(let i=0;i<N;i++)for(let j=0;j<OFF.length;j++){const o=OFF[j],a=Math.abs(o),u=i/N;
+    const kk=a<=22?1:a<=60?lerp(1,.75,(a-22)/38):a<=160?lerp(.75,.4,(a-60)/100):lerp(.4,.15,(a-160)/260);
+    const w=a<=6?0:a<=22?.25*(a-6)/16:a<=60?lerp(.25,1.4,(a-22)/38):a<=160?lerp(1.4,4.5,(a-60)/100):lerp(4.5,13,(a-160)/260);
+    const nz=.55+.3*Math.sin(P*3*u+j*1.7+s1)+.25*Math.sin(P*7*u+j*2.9+s2);
+    let h=T.py[i]*kk+m.rough[o<0?0:1]*w*nz+(o>22?m.drop*(a-22)/40:0);
+    if(a<=6)h=T.py[i]-.06;T.H[i*OFF.length+j]=Math.max(h,-14)}
+  T.cx=cx;T.cz=cz;
+  T.heightAt=(i,o)=>{let j=0;while(j<OFF.length-2&&o>OFF[j+1])j++;const f=Math.min(1,Math.max(0,(o-OFF[j])/(OFF[j+1]-OFF[j])));return lerp(T.H[i*OFF.length+j],T.H[i*OFF.length+j+1],f)};
+  return T;
+}
+function addProps(world,T,m){
+  const r=rnd(m.seed*7+1),mat=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+  const kinds={
+    pine:[[new THREE.CylinderGeometry(.18,.26,1.6,5).translate(0,.8,0),mat('#6b4a2e')],[new THREE.ConeGeometry(1.5,4.6,6).translate(0,3.7,0),mat(m.snow?'#2e6a45':'#2b6b3a')]],
+    palm:[[new THREE.CylinderGeometry(.14,.22,5,5).translate(0,2.5,0),mat('#9a7b4f')],[new THREE.SphereGeometry(1.7,7,4).scale(1,.3,1).translate(0,5.2,0),mat('#3f9a4a')]],
+    cactus:[[new THREE.CylinderGeometry(.34,.4,2.6,6).translate(0,1.3,0),mat('#4f8a4a')],[new THREE.SphereGeometry(.36,6,4).translate(0,2.6,0),mat('#5a9a52')]],
+    rock:[[new THREE.DodecahedronGeometry(1,0).scale(1,.7,1).translate(0,.3,0),mat(m.sea?'#b9b2a3':'#8d8478')]]};
+  const mx=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+  m.props.forEach(([kind,count])=>{const list=[];
+    for(let n=0;n<count;n++){const i=Math.floor(r()*T.N),inside=r()<.45,o=(inside?-1:1)*(9+Math.pow(r(),1.4)*(inside?95:140)),y=T.heightAt(i,o);
+      if(m.sea&&y<1.2)continue;const sc=(kind==='rock'?.5:.75)+r()*.9;
+      p.set(T.px[i]+T.sx[i]*o,y,T.pz[i]+T.sz[i]*o);q.setFromAxisAngle(Y,r()*6.28);s.set(sc,sc,sc);list.push(mx.compose(p,q,s).clone())}
+    kinds[kind].forEach(([g,mt])=>{const im=new THREE.InstancedMesh(g,mt,list.length);list.forEach((x,i)=>im.setMatrixAt(i,x));world.add(im)})});
+}
+function buildWorld(id){
+  const m=MAPS[id],T=buildTrack(m),N=T.N,M=OFF.length;
+  if(W.world){W.scene.remove(W.world);W.world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  const world=W.world=new THREE.Group();W.scene.add(world);W.T=T;W.map=m;
+  W.scene.fog=new THREE.Fog(m.fog,140,950);
+  const cg=rgb(m.ground),cf=rgb(m.far),cv=rgb(m.verge),sand=rgb('#e6d39a'),snow=rgb('#f4f7fb');
+  const tc=(h,a)=>m.sea&&h<1.6?sand:m.snow&&h>m.snow?snow:a<=6?cv:a>=160?cf:cg;
+  const lam=o=>new THREE.MeshLambertMaterial(Object.assign({vertexColors:true,side:THREE.DoubleSide},o));
+  world.add(new THREE.Mesh(grid(N,M,(i,j,t)=>{const o=OFF[j],h=T.H[i*M+j],c=tc(h,Math.abs(o));t[0]=T.px[i]+T.sx[i]*o;t[1]=h;t[2]=T.pz[i]+T.sz[i]*o;t[3]=c[0];t[4]=c[1];t[5]=c[2]}),lam({flatShading:true})));
+  // centre of the loop
+  {const pos=[],col=[],idx=[];let hs=0;for(let i=0;i<N;i++){const h=T.H[i*M];hs+=h/N;pos.push(T.px[i]+T.sx[i]*OFF[0],h,T.pz[i]+T.sz[i]*OFF[0]);col.push(...cf)}
+   pos.push(T.cx,hs+m.rough[0]*5,T.cz);col.push(...(m.snow?snow:cf));for(let i=0;i<N;i++)idx.push(i,(i+1)%N,N);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();world.add(new THREE.Mesh(g,lam({flatShading:true})))}
+  // road, edge lines (amber on climbs), centre dashes
+  const road=rgb('#3a3d44'),white=rgb('#f2f2f2'),amber=rgb('#ffb020');
+  const strip=(offs,y,cfn)=>grid(N,offs.length,(i,j,t)=>{const o=offs[j],c=cfn(i);t[0]=T.px[i]+T.sx[i]*o;t[1]=T.py[i]+y;t[2]=T.pz[i]+T.sz[i]*o;t[3]=c[0];t[4]=c[1];t[5]=c[2]});
+  world.add(new THREE.Mesh(strip([-3.7,3.7],.02,()=>road),lam()));
+  [[-3.55,-3.3],[3.3,3.55]].forEach(o=>world.add(new THREE.Mesh(strip(o,.045,i=>T.climb[i]?amber:white),lam())));
+  {const g=strip([-.09,.09],.045,()=>white),keep=[],ix=g.index.array;for(let i=0;i<N;i++)if(i%8<4)for(let q=0;q<6;q++)keep.push(ix[i*6+q]);g.setIndex(keep);world.add(new THREE.Mesh(g,lam()))}
+  // start arch
+  {const a=new THREE.Group(),pm=new THREE.MeshLambertMaterial({color:'#e9edf3'}),bm=new THREE.MeshLambertMaterial({color:'#ffcf3f'});
+   [-4.3,4.3].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.3,5.4,.3),pm);p.position.set(x,2.7,0);a.add(p)});
+   const b=new THREE.Mesh(new THREE.BoxGeometry(9.2,1,.35),bm);b.position.y=5;a.add(b);
+   a.position.set(T.px[0],T.py[0],T.pz[0]);a.rotation.y=Math.atan2(-T.tx[0],-T.tz[0]);world.add(a)}
+  if(m.sea){const s=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:'#2f8fd0'}));s.position.set(T.cx,0,T.cz);world.add(s)}
+  addProps(world,T,m);
+  // sky dome
+  const top=rgb(m.sky[0]),hor=rgb(m.sky[1]),dg=new THREE.SphereGeometry(1900,20,10),pa=dg.attributes.position,dc=[];
+  for(let i=0;i<pa.count;i++){const t=Math.pow(Math.max(0,pa.getY(i)/1900),.55);dc.push(lerp(hor[0],top[0],t),lerp(hor[1],top[1],t),lerp(hor[2],top[2],t))}
+  dg.setAttribute('color',new THREE.Float32BufferAttribute(dc,3));
+  W.dome=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));world.add(W.dome);
+  W.hemi.color.set(m.sky[1]);W.hemi.groundColor.set(m.ground);
+}
+/* low-poly cyclist; forward is -Z, origin on the ground */
+let CYL;const UP3=()=>W.up||(W.up=new THREE.Vector3(0,1,0)),_d=()=>W.d||(W.d=new THREE.Vector3());
+function setBar(b,ax,ay,az,bx,by,bz){const d=_d().set(bx-ax,by-ay,bz-az),l=d.length()||.001;b.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);b.quaternion.setFromUnitVectors(UP3(),d.divideScalar(l));b.scale.set(b.userData.r,l,b.userData.r)}
+function makeRider(color,label){
+  CYL=CYL||new THREE.CylinderGeometry(1,1,1,6);
+  const g=new THREE.Group(),mat=c=>new THREE.MeshLambertMaterial({color:c}),fm=mat('#22262e'),jm=mat(color),sk=mat('#d9a47a'),dk=mat('#1c1f26');
+  const bar=(mt,r,pts)=>{const b=new THREE.Mesh(CYL,mt);b.userData.r=r;if(pts)setBar(b,...pts);g.add(b);return b};
+  const wg=new THREE.TorusGeometry(.33,.035,6,18).rotateY(Math.PI/2);
+  [.52,-.52].forEach(z=>{const w=new THREE.Mesh(wg,dk);w.position.set(0,.34,z);g.add(w)});
+  bar(fm,.028,[0,.32,.1,0,.95,.28]);bar(fm,.028,[0,.32,.1,0,.9,-.36]);bar(fm,.028,[0,.93,.26,0,.9,-.36]);bar(fm,.022,[0,.93,.26,0,.34,.52]);bar(fm,.022,[0,.32,.1,0,.34,.52]);bar(fm,.028,[0,1.02,-.4,0,.34,-.52]);bar(fm,.022,[-.22,1.02,-.42,.22,1.02,-.42]);
+  bar(jm,.13,[0,.98,.24,0,1.36,-.14]);
+  [-1,1].forEach(s=>bar(jm,.045,[s*.17,1.33,-.12,s*.2,1.03,-.42]));
+  const head=new THREE.Group(),h=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),sk),hl=new THREE.Mesh(new THREE.SphereGeometry(.13,10,6,0,6.3,0,1.7),jm);hl.position.y=.02;head.add(h,hl);head.position.set(0,1.5,-.2);g.add(head);
+  g.userData={head,legs:[-1,1].map(s=>({s,th:bar(dk,.065),sh:bar(sk,.05)})),crank:Math.random()*6};
+  if(label){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(10,14,22,.75)';x.beginPath();x.roundRect(4,8,248,48,16);x.fill();x.fillStyle=color;x.beginPath();x.arc(34,32,11,0,7);x.fill();x.fillStyle='#fff';x.font='700 30px system-ui,sans-serif';x.textBaseline='middle';x.fillText(label,56,34);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));sp.scale.set(1.5,.375,1);sp.position.y=2.05;g.add(sp)}
+  pedal(g,0);return g;
+}
+function pedal(g,da){
+  const u=g.userData;u.crank+=da;
+  u.legs.forEach(L=>{const a=u.crank+(L.s>0?Math.PI:0),x=L.s*.11,py=.32+.17*Math.sin(a),pz=.1+.17*Math.cos(a),hy=.98,hz=.24;
+    let dy=py-hy,dz=pz-hz,d=Math.min(.88,Math.hypot(dy,dz));const off=Math.sqrt(Math.max(0,.45*.45-d*d/4));
+    let ny=-dz,nz=dy;if(nz>0){ny=-ny;nz=-nz}const n=Math.hypot(ny,nz)||1,ky=(hy+py)/2+ny/n*off,kz=(hz+pz)/2+nz/n*off;
+    setBar(L.th,x*.8,hy,hz,x,ky,kz);setBar(L.sh,x,ky,kz,x,py,pz)});
+}
+function place(obj,d,lat,T){
+  const u=((d%LAP)+LAP)%LAP/LAP*T.N,i=Math.floor(u)%T.N,j=(i+1)%T.N,f=u-Math.floor(u);
+  const tx=lerp(T.tx[i],T.tx[j],f),tz=lerp(T.tz[i],T.tz[j],f);
+  obj.position.set(lerp(T.px[i],T.px[j],f)+lerp(T.sx[i],T.sx[j],f)*lat,lerp(T.py[i],T.py[j],f)+.03,lerp(T.pz[i],T.pz[j],f)+lerp(T.sz[i],T.sz[j],f)*lat);
+  obj.rotation.set(Math.atan(lerp(T.grade[i],T.grade[j],f)),Math.atan2(-tx,-tz),0,'YXZ');
+}
+const idxAt=d=>Math.floor(((d%LAP)+LAP)%LAP/LAP*W.T.N)%W.T.N;
+
+function initGL(){
+  if(W.r)return;
+  const r=W.r=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.xr.enabled=true;r.xr.setReferenceSpaceType('local');
+  W.scene=new THREE.Scene();W.cam=new THREE.PerspectiveCamera(68,1,.08,4000);W.rig=new THREE.Group();W.rig.add(W.cam);W.scene.add(W.rig);
+  W.hemi=new THREE.HemisphereLight('#fff','#666',1.9);W.scene.add(W.hemi);
+  const sun=new THREE.DirectionalLight('#fff3dc',2.4);sun.position.set(.5,1,.35);W.scene.add(sun);
+  // in-headset dashboard and message
+  W.hudTex=new THREE.CanvasTexture($('hud'));W.hudTex.colorSpace=THREE.SRGBColorSpace;
+  W.hud3=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95*340/1400),new THREE.MeshBasicMaterial({map:W.hudTex,transparent:true,fog:false}));W.hud3.position.set(0,-.36,-.95);W.hud3.rotation.x=-.42;W.hud3.visible=false;W.rig.add(W.hud3);
+  const mc=W.msgC=document.createElement('canvas');mc.width=1024;mc.height=256;W.msgTex=new THREE.CanvasTexture(mc);
+  W.msg3=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:W.msgTex,transparent:true,fog:false,depthTest:false}));W.msg3.position.set(0,.35,-3);W.msg3.visible=false;W.rig.add(W.msg3);
+  const size=()=>{if(r.xr.isPresenting)return;const w=innerWidth,h=innerHeight;r.setSize(w,h,false);W.cam.aspect=w/h;W.cam.updateProjectionMatrix()};
+  addEventListener('resize',size);W.size=size;
+  if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{$('vrBtn').hidden=!ok}).catch(()=>{});
+}
+$('vrBtn').onclick=async()=>{
+  if(W.r.xr.isPresenting){W.r.xr.getSession().end();return}
+  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});await W.r.xr.setSession(s);
+    W.hud3.visible=true;$('vrBtn').textContent='Exit VR';setMsg(G.msg||'');
+    s.addEventListener('end',()=>{W.hud3.visible=false;W.msg3.visible=false;$('vrBtn').textContent='🥽 Enter VR';W.size()});
+  }catch(e){toast('VR could not start: '+e.message)}
+};
+function setMsg(t){G.msg=t;$('msg').textContent=t;if(!W.msgC)return;const x=W.msgC.getContext('2d');x.clearRect(0,0,1024,256);x.font='900 150px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#000';x.strokeText(t,512,128,980);x.fillStyle='#fff';x.fillText(t,512,128,980);W.msgTex.needsUpdate=true;W.msg3.visible=!!t&&W.r.xr.isPresenting}
+
+/* ---------- race ---------- */
+const RIVALS=[['Blaze','#ff5d73'],['Nova','#3fc1c9'],['Rook','#b0bac9'],['Echo','#e879c0'],['Vex','#7ddc6b']],LANES=[-2.7,-1.6,-.5,1.7,2.8];
+function startRace(){
+  if(!THREE){toast('The 3D engine did not load. Reload the page.');return}
+  initGL();show('race');W.size();
+  const me=store.riders.find(r=>r.id===store.set.rider),D=DIFF[store.set.diff];
+  buildWorld(store.set.map);
+  (G.models||[]).forEach(o=>W.scene.remove(o));G.models=[];
+  const rr=rnd(Date.now()&0xffff);
+  Object.assign(G,{state:'ready',me,diff:store.set.diff,D,goal:store.set.laps*LAP,d:0,v:0,t:0,cd:0,move:0,sumV:0,maxV:0,sumCad:0,sumPow:0,nPow:0,sumRes:0,resT:0,ok:{easy:0,normal:0,hard:0,legend:0},samples:[],nextS:0,finished:0,kj:0,hudT:0,place:1,
+    ai:RIVALS.map(([name,color],k)=>({name,color,lane:LANES[k],d:0,v:0,base:lerp(D.v[0],D.v[1],k/4)+(rr()-.5),p1:rr()*6,p2:rr()*6,fin:0,model:makeRider(color,name)}))});
+  G.ai.forEach(a=>{W.scene.add(a.model);G.models.push(a.model)});
+  G.pm=makeRider(me.color);W.scene.add(G.pm);G.models.push(G.pm);
+  $('demoCtl').style.display=bike.demo?'block':'none';$('dSpd').value=0;$('startBtn').hidden=false;
+  setMsg(bike.demo?'Slide speed up to start':'Pedal to start');
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>G.lock=l).catch(()=>{})}catch(e){}
+  G.last=performance.now();W.r.setAnimationLoop(frame);
+}
+$('goBtn').onclick=startRace;
+$('startBtn').onclick=()=>{if(G.state==='ready'){G.state='count';G.cd=3.999}};
+$('camBtn').onclick=()=>{store.set.cam=store.set.cam==='chase'?'first':'chase';save()};
+$('endBtn').onclick=()=>finish(true);
+function knobTarget(d){return G.D.knob+(W.T.climb[idxAt(d)]?CLIMB:0)}
+function frame(){
+  const now=performance.now(),dt=Math.min(.1,(now-G.last)/1000);G.last=now;const T=W.T,B=readBike();G.B=B;
+  G.v+=(B.v-G.v)*Math.min(1,dt*2.2);if(G.v<.3&&B.v===0)G.v=0;
+  if(G.state==='ready'&&G.v>3){G.state='count';G.cd=3.999}
+  if(G.state==='count'){$('startBtn').hidden=true;G.cd-=dt;setMsgIf(String(Math.max(1,Math.floor(G.cd))));if(G.cd<1){G.state='race';setMsg('GO!');G.goT=1.2}}
+  let vGame=0;const target=knobTarget(G.d);G.target=target;
+  if(G.state==='race'){
+    if(G.goT>0){G.goT-=dt;if(G.goT<=0)setMsg('')}
+    G.pen=B.res==null||B.res>=target-TOL?1:Math.max(.6,1-(target-B.res)*.02);
+    vGame=G.v*G.pen;G.d+=vGame/3.6*dt;G.t+=dt;
+    if(G.v>3){G.move+=dt;G.sumV+=vGame*dt;G.sumCad+=B.cad*dt;if(B.power!=null){G.sumPow+=B.power*dt;G.nPow+=dt;G.kj+=B.power*dt/1000}
+      if(B.res!=null){G.resT+=dt;G.sumRes+=B.res*dt;const cl=T.climb[idxAt(G.d)]?CLIMB:0;ORDER.forEach(k=>{if(B.res>=DIFF[k].knob+cl-TOL)G.ok[k]+=dt})}}
+    G.maxV=Math.max(G.maxV,vGame);
+    if(G.t>=G.nextS){G.samples.push([Math.round(G.t),+vGame.toFixed(1),Math.round(B.cad),B.power,B.res==null?null:Math.round(B.res),target]);G.nextS+=5}
+    G.ai.forEach(a=>{const g=T.grade[idxAt(a.d)],tf=T.climb[idxAt(a.d)]?.88:g<-.018?1.07:1;
+      const want=a.base*(1+.06*Math.sin(G.t/17+a.p1)+.03*Math.sin(G.t/5+a.p2))*tf*Math.min(1,G.t/8+.25);
+      a.v+=(want-a.v)*Math.min(1,dt*1.5);a.d+=a.v/3.6*dt;if(!a.fin&&a.d>=G.goal){a.fin=G.t;G.finished++}});
+    if(G.d>=G.goal){finish(false);return}
+  }
+  // place everyone
+  place(G.pm,G.d,.6,T);pedal(G.pm,(B.cad||G.v*2.6)/60*6.283*dt*(G.v>.5?1:0));
+  G.ai.forEach(a=>{place(a.model,a.d,a.lane,T);pedal(a.model,a.v*2.6/60*6.283*dt)});
+  const vr=W.r.xr.isPresenting,first=vr||store.set.cam==='first';
+  W.rig.position.copy(G.pm.position);W.rig.position.y+=1.5;W.rig.rotation.set(0,G.pm.rotation.y,0);
+  G.pm.userData.head.visible=!first;
+  if(!vr){if(first){W.cam.position.set(0,0,-.25);W.cam.rotation.set(-.05,0,0)}else{W.cam.position.set(0,1.0,4.6);W.cam.rotation.set(-.2,0,0)}}
+  W.dome.position.copy(W.rig.position);
+  G.place=1+G.ai.filter(a=>a.fin||a.d>G.d).length;
+  G.hudT-=dt;if(G.hudT<=0){G.hudT=.12;drawHUD(vGame);if(vr)W.hudTex.needsUpdate=true}
+  W.r.render(W.scene,W.cam);
+}
+function setMsgIf(t){if(G.msg!==t)setMsg(t)}
+
+function drawHUD(vGame){
+  const c=$('hud'),x=c.getContext('2d'),Wd=1400,B=G.B,T=W.T;x.clearRect(0,0,Wd,340);
+  x.fillStyle='rgba(10,14,22,.8)';x.beginPath();x.roundRect(0,0,Wd,340,26);x.fill();x.textBaseline='alphabetic';
+  const txt=(s,px,py,size,col,al,wt)=>{x.font=(wt||700)+' '+size+'px system-ui,sans-serif';x.fillStyle=col||'#fff';x.textAlign=al||'left';x.fillText(s,px,py)};
+  // speed
+  txt(fSpd(vGame),40,138,124,'#fff','left',900);txt(uSpd(),44,176,28,'#93a0b8');
+  [['RPM',Math.round(B.cad)],['WATTS',B.power==null?'–':Math.round(B.power)],['HEART',B.hr||'–']].forEach(([l,v],i)=>{txt(String(v),360+i*105,110,50,'#fff','left',800);txt(l,362+i*105,145,20,'#93a0b8')});
+  // knob gauge
+  const kx=700,kw=330,ok=B.res!=null&&B.res>=G.target-TOL,climb=T.climb[idxAt(G.d)];
+  txt('KNOB',kx,56,24,'#93a0b8');if(climb)txt('CLIMB +'+CLIMB,kx+kw,56,24,'#ffb020','right',800);
+  x.fillStyle='#2c3850';x.beginPath();x.roundRect(kx,74,kw,36,10);x.fill();
+  if(B.res!=null){x.fillStyle=ok?'#35b37e':'#ef5b5b';x.beginPath();x.roundRect(kx,74,kw*Math.min(100,B.res)/100,36,10);x.fill();txt(String(Math.round(B.res)),kx+10,102,26,'#fff','left',800)}
+  const tx=kx+kw*G.target/100;x.fillStyle='#ffcf3f';x.fillRect(tx-3,64,6,56);
+  if(G.state!=='race')txt('Set knob to '+G.target+' or higher',kx,160,28,'#ffcf3f','left',800);
+  else if(B.res==null)txt('Keep knob at '+G.target+'+',kx,160,30,'#ffcf3f','left',800);
+  else if(ok)txt('✓ On target ('+G.target+'+)',kx,160,30,'#35b37e','left',800);
+  else{txt('▲ TURN UP TO '+G.target,kx,160,34,'#ef5b5b','left',900);txt('Speed cut '+Math.round((1-G.pen)*100)+'% until you do',kx,192,22,'#93a0b8')}
+  if(G.state==='race'&&!climb&&T.climb[idxAt(G.d+70)])txt('Climb ahead: knob '+(G.D.knob+CLIMB),kx,192,24,'#ffb020','left',800);
+  // position
+  txt(ord(G.place),1050,112,84,'#fff','left',900);txt('of '+(G.ai.length+1),1054,146,24,'#93a0b8');
+  txt(fTime(G.t),1360,84,48,'#fff','right',800);
+  const ahead=G.ai.filter(a=>a.d>G.d).sort((a,b)=>a.d-b.d)[0],behind=G.ai.filter(a=>a.d<=G.d).sort((a,b)=>b.d-a.d)[0];
+  if(ahead)txt('▲ '+ahead.name+' +'+Math.round(ahead.d-G.d)+' m',1360,156,24,ahead.color,'right',800);
+  if(behind)txt('▼ '+behind.name+' −'+Math.round(G.d-behind.d)+' m',1360,188,24,behind.color,'right',800);
+  // lap profile strip
+  const sx=40,sw=1320,sy=246,sh=62,lo=Math.min(...T.py)-2,hi=Math.max(Math.max(...T.py),lo+25),yy=v=>sy+sh-(v-lo)/(hi-lo)*sh;
+  for(let pass=0;pass<2;pass++){x.beginPath();x.moveTo(sx,sy+sh);for(let i=0;i<=T.N;i+=4)x.lineTo(sx+sw*i/T.N,yy(T.py[i%T.N]));x.lineTo(sx+sw,sy+sh);x.closePath();
+    if(pass===0){x.fillStyle='#3a4660';x.fill()}else{x.save();x.clip();x.fillStyle='rgba(255,176,32,.75)';let i=0;while(i<T.N){if(T.climb[i]){let j=i;while(j<T.N&&T.climb[j])j++;x.fillRect(sx+sw*i/T.N,sy,sw*(j-i)/T.N,sh);i=j}else i++}x.restore()}}
+  const mark=(d,col,big)=>{const u=((d%LAP)+LAP)%LAP/LAP,px=sx+sw*u,py=yy(T.py[Math.floor(u*T.N)%T.N])-9;x.beginPath();x.arc(px,py,big?11:7,0,7);x.fillStyle=col;x.fill();if(big){x.lineWidth=4;x.strokeStyle='#fff';x.stroke()}};
+  G.ai.forEach(a=>mark(a.d,a.color));mark(G.d,G.me.color,true);
+  txt('Lap '+Math.min(store.set.laps,Math.floor(G.d/LAP)+1)+' of '+store.set.laps,sx+150,sy-8,22,'#93a0b8');txt(fDist(Math.min(G.d,G.goal))+' / '+fDist(G.goal)+' '+uDist(),sx+sw/2,sy-8,24,'#fff','center',800);txt('amber = climb',sx+sw,sy-8,20,'#ffb020','right');
+}
+
+function finish(early){
+  W.r.setAnimationLoop(null);if(W.r.xr.isPresenting)W.r.xr.getSession().end();try{G.lock&&G.lock.release()}catch(e){}
+  setMsg('');
+  if(G.state!=='race'||G.d<20){G.state='idle';drawRiders();drawSetup();drawGo();show('home');return}
+  G.state='idle';
+  const known=G.resT>G.move*.5&&G.resT>5;let confirmed='unknown',pct=null;
+  if(known){confirmed='none';ORDER.forEach(k=>{if(G.ok[k]/G.resT>=NEED)confirmed=k});pct=G.ok[G.diff]/G.resT}
+  const ci=ORDER.indexOf(confirmed),si=ORDER.indexOf(G.diff),verified=known&&ci>=si,credit=!known?'unknown':ci<0?'none':ORDER[Math.min(ci,si)];
+  const ride={id:'d'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),t:Date.now(),rider:G.me.id,map:store.set.map,diff:G.diff,confirmed,verified,credit,pct,dist:Math.min(G.d,G.goal),time:G.t,place:early?null:G.finished+1,of:G.ai.length+1,dnf:early,
+    avgV:G.move?G.sumV/G.move:0,maxV:G.maxV,avgCad:G.move?G.sumCad/G.move:0,avgPow:G.nPow?G.sumPow/G.nPow:null,avgRes:G.resT?G.sumRes/G.resT:null,kcal:G.nPow?Math.round(G.kj):null,demo:bike.demo,samples:G.samples};
+  store.rides.push(ride);store.rides.slice(0,-30).forEach(r=>delete r.samples);save();
+  drawResult(ride);show('result');sync();
+}
+function drawResult(x){
+  const D=DIFF[x.diff];
+  $('rPlace').textContent=x.dnf?'Ride ended early':ord(x.place)+' place';
+  $('rSub').textContent=G.me.name+' · '+MAPS[x.map].name+' · '+D.name+(x.dnf?'':' · '+(x.of-1)+' rivals');
+  let badge,why;
+  if(x.demo){badge=['#56617a','Demo ride'];why='Demo rides are saved in the log but never count on the leaderboard.'}
+  else if(x.confirmed==='unknown'){badge=['#56617a','Difficulty not confirmed'];why="The bike did not report its knob level, so this ride can't be checked."}
+  else if(x.verified){badge=[D.color,'✓ '+D.name+' confirmed'];why='Knob was at or above target for '+Math.round(x.pct*100)+'% of the ride (needs '+NEED*100+'%). Average knob '+Math.round(x.avgRes)+'.'}
+  else{const c=DIFF[x.confirmed];badge=[c?c.color:'#56617a',c?'Counted as '+c.name:'Below Easy level'];why='You picked '+D.name+', but the knob was on target only '+Math.round(x.pct*100)+'% of the ride (needs '+NEED*100+'%). Average knob '+Math.round(x.avgRes)+'. The leaderboard credits the level the knob confirms.'}
+  $('rBadge').innerHTML='<span class="badge" style="background:'+badge[0]+'">'+badge[1]+'</span>';$('rWhy').textContent=why;
+  const st=[[fDist(x.dist)+' '+uDist(),'Distance'],[fTime(x.time),'Time'],[fSpd(x.avgV)+' '+uSpd(),'Avg speed'],[fSpd(x.maxV)+' '+uSpd(),'Top speed'],[x.avgCad?Math.round(x.avgCad)+' rpm':'–','Avg cadence'],[x.avgPow!=null?Math.round(x.avgPow)+' W':'–','Avg power'],[x.avgRes!=null?Math.round(x.avgRes):'–','Avg knob'],[x.kcal!=null?'≈'+x.kcal+' kcal':'–','Energy']];
+  $('rStats').innerHTML=st.map(([v,l])=>'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  const c=$('chart'),g=c.getContext('2d'),S=x.samples||[],w=900,h=260,pad=30;g.clearRect(0,0,w,h);
+  if(S.length<2){g.fillStyle='#93a0b8';g.font='20px system-ui';g.fillText('Ride was too short for a chart.',pad,h/2);return}
+  const tm=S[S.length-1][0],vm=Math.max(10,...S.map(s=>s[1]))*1.1,X=t=>pad+(w-pad*2)*t/tm,line=(fy,col,dash,lw)=>{g.beginPath();let on=false;S.forEach(s=>{const y=fy(s);if(y==null){on=false;return}on?g.lineTo(X(s[0]),y):g.moveTo(X(s[0]),y);on=true});g.setLineDash(dash||[]);g.lineWidth=lw||3;g.strokeStyle=col;g.stroke();g.setLineDash([])};
+  g.strokeStyle='#2c3850';g.lineWidth=1;for(let i=0;i<=4;i++){const y=pad+(h-pad*2)*i/4;g.beginPath();g.moveTo(pad,y);g.lineTo(w-pad,y);g.stroke()}
+  const yk=k=>h-pad-(h-pad*2)*k/100;
+  line(s=>yk(s[5]),'#ffcf3f',[8,6],2);line(s=>s[4]==null?null:yk(s[4]),D.color,null,3);line(s=>h-pad-(h-pad*2)*s[1]/vm,'#fff',null,3);
+  g.fillStyle='#93a0b8';g.font='16px system-ui';g.fillText('0:00',pad,h-8);g.textAlign='right';g.fillText(fTime(tm),w-pad,h-8);g.textAlign='left';
+}
+$('dSpd').oninput=$('dKnob').oninput=()=>{$('dSpdV').textContent=fSpd(+$('dSpd').value)+' '+uSpd();$('dKnobV').textContent=$('dKnob').value};$('dSpd').oninput();
+addEventListener('keydown',e=>{if(!bike.demo||!$('race').classList.contains('on'))return;const s=$('dSpd'),k=$('dKnob');
+  if(e.key==='ArrowUp')s.value=+s.value+1;else if(e.key==='ArrowDown')s.value=+s.value-1;else if(e.key==='ArrowRight')k.value=+k.value+5;else if(e.key==='ArrowLeft')k.value=+k.value-5;else return;e.preventDefault();s.oninput()});
+window.__game={G,W,get store(){return store},bike,parseIBD};
+</script>
+</body>
+</html>
