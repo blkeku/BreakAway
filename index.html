@@ -391,9 +391,12 @@ function routeTick(d,dt){
     const want=new Set(),zz=q=>Math.min(9,Math.floor(q/8));
     for(let q=k;q<=Math.min(80,k+R.ahead);q++){const z=zz(q);want.add('z'+p2(z+1)+'_c'+(q-z*8));want.add('bg'+p2(z+1))}
     R.live.forEach((e,n)=>{if(want.has(n))return;e.dead=true;if(e.obj){R.world.remove(e.obj);e.obj.traverse(o=>{if(o.geometry)o.geometry.dispose()})}R.live.delete(n)});
-    want.forEach(n=>{if(R.live.has(n))return;const e={};R.live.set(n,e);
-      R.gl.load(R.base+n+'.glb',g=>{const sc=g.scene;sc.traverse(o=>{if(o.isMesh){o.material=routeMat(o.material);o.matrixAutoUpdate=false;o.updateMatrix()}});
-        if(e.dead||W.world!==R.world){sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});return}e.obj=sc;R.world.add(sc)},undefined,err=>{console.warn('route piece failed',n,err);R.live.delete(n);R.k=-1})})}
+    const load=(n,e)=>R.gl.load(R.base+n+'.glb',g=>{const sc=g.scene;sc.traverse(o=>{if(o.isMesh){o.material=routeMat(o.material);o.matrixAutoUpdate=false;o.updateMatrix()}});
+        if(e.dead||W.world!==R.world){sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});return}e.obj=sc;R.world.add(sc)},undefined,err=>{console.warn('route piece failed',n,err);
+        // never hammer the server: at most 2 slow retries per piece, then leave it out
+        e.fail=(e.fail||0)+1;if(!R.warned){R.warned=true;toast('Some Frozen Summit scenery is missing. Check that the "frozen" folder was uploaded.')}
+        if(e.fail<3)setTimeout(()=>{if(!e.dead&&W.world===R.world)load(n,e)},15000*e.fail)});
+    want.forEach(n=>{if(R.live.has(n))return;const e={};R.live.set(n,e);load(n,e)})}
   // ease off on slow devices: fewer pieces ahead, closer fog
   if(G.state==='race'&&!G.paused&&R.ahead>2){R.fpsT+=dt;if(dt>1/22)R.slow+=dt;if(R.fpsT>12){if(R.slow>R.fpsT*.5){R.ahead=2;R.k=-1;if(W.scene.fog)W.scene.fog.far=950}R.fpsT=0;R.slow=0}}
   // camera flashes from the photographers near the rider
