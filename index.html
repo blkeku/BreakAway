@@ -392,12 +392,38 @@ function routeMat(m){
   const e=m.emissive,E=e?Math.max(e.r,e.g,e.b)*(m.emissiveIntensity==null?1:m.emissiveIntensity):0;let n;
   if(E>.12){const mx=Math.max(e.r,e.g,e.b)||1,f=Math.min(1,.55+.45*Math.min(1,E));n=new THREE.MeshBasicMaterial({color:new THREE.Color(e.r/mx*f,e.g/mx*f,e.b/mx*f),side:THREE.DoubleSide})}
   else n=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():'#fff',vertexColors:!!m.vertexColors,side:THREE.DoubleSide});
+  if(E>.12&&/^(Falls|Water)/.test(k)){const fall=/^Falls/.test(k);n.onBeforeCompile=sh=>{sh.uniforms.uT=ROUTE.uT;
+    sh.vertexShader='varying vec3 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz;');
+    sh.fragmentShader='uniform float uT;varying vec3 vW;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(fall?'diffuseColor.rgb*=.68+.32*sin(vW.y*1.8+uT*8.+sin(vW.x*.9+vW.z*.9)*2.);':'diffuseColor.rgb*=.82+.18*sin(vW.x*.35+uT*1.6)*sin(vW.z*.35+uT*1.2);'))}}
   return R.mats[k]=n;
 }
+/* things that move: people, fireworks, flying traffic, drones, blimps, balloons, birds */
+function animLoad(){const R=ROUTE,bs=R.base;if(R.anB===bs)return;R.anB=bs;R.an=null;R.kit=null;
+  fetch(bs+'anim.json').then(r=>r.json()).then(j=>{if(R.base===bs)R.an=j}).catch(()=>{});
+  const go=()=>{if(R.base!==bs)return;if(!R.ready){setTimeout(go,500);return}
+    R.gl.load(bs+'kit.glb',g=>{if(R.base!==bs)return;const K={};g.scene.children.forEach(c=>{const a=[];c.traverse(o=>{if(o.isMesh)a.push([o.geometry,routeMat(o.material)])});K[c.name.replace(/^AK_/,'')]=a});R.kit=K},undefined,()=>{})};go()}
+function animBuild(n,e){const R=ROUTE,L=R.an.c[n],by={};e.an=[];if(!L)return;L.forEach(it=>{(by[it[0]]=by[it[0]]||[]).push(it)});
+  Object.keys(by).forEach(ki=>{const name=R.an.k[ki],parts=R.kit[name];if(!parts)return;
+    const kind=/Person|Photog/.test(name)?'p':/Firework/.test(name)?'f':/Fly/.test(name)?'c':/Drone/.test(name)?'d':/Birds/.test(name)?'r':/Whale/.test(name)?'w':'b';
+    const ms=parts.map(([g,m])=>{const im=new THREE.InstancedMesh(g,m,by[ki].length);im.frustumCulled=false;R.world.add(im);return im});e.an.push({kind,items:by[ki],ms})})}
+function animTick(t){const R=ROUTE;R.uT.value=t%1000;
+  const M=R.M4||(R.M4=new THREE.Matrix4()),q=R.Q4||(R.Q4=new THREE.Quaternion()),eu=R.EU||(R.EU=new THREE.Euler()),p=R.P3||(R.P3=new THREE.Vector3()),s=R.S3||(R.S3=new THREE.Vector3());
+  R.live.forEach((e,n)=>{if(!e.obj)return;if(!e.an){if(R.an&&R.kit)animBuild(n,e);else return}
+    e.an.forEach(A=>{const k=A.kind,I=A.items;for(let i=0;i<I.length;i++){const it=I[i],ph=i*1.7+it[1]*.13;let x=it[1],y=it[2],z=it[3],yaw=it[4],sc=it[5],sh=it[6],rx=0,rz=0;
+      if(k==='p'){y+=Math.abs(Math.sin(t*5+ph))*.12;rz=Math.sin(t*4.3+ph)*.12;yaw+=Math.sin(t*1.3+ph)*.25}
+      else if(k==='f'){const u=(t*.4+ph*.37)%1,g=u<.7?1-Math.pow(1-u/.7,3):Math.max(0,1-(u-.7)/.12);sc*=g;sh*=g;y-=u*u*8;yaw+=Math.floor(t*.4+ph*.37)*2.4}
+      else if(k==='c'){const u=((t*16+ph*40)%300+300)%300,g=Math.min(1,u/18,(300-u)/18),d=u-150;x+=-Math.sin(yaw)*d;z+=-Math.cos(yaw)*d;y+=Math.sin(t*.8+ph)*.8;sc*=g;sh*=g}
+      else if(k==='d'){y+=Math.sin(t*2.2+ph)*.6;x+=Math.sin(t*.7+ph)*1.5;z+=Math.cos(t*.6+ph)*1.5;yaw+=t*.8;rz=Math.sin(t*1.9+ph)*.15}
+      else if(k==='r'){const a=t*.22+ph;x+=Math.cos(a)*60;z+=Math.sin(a)*60;y+=Math.sin(t*1.5+ph)*3;yaw=-a;rz=Math.sin(t*6+ph)*.25}
+      else if(k==='w'){y+=Math.sin(t*.6+ph)*4;rx=Math.sin(t*.6+ph+1.2)*.15;yaw+=Math.sin(t*.25+ph)*.3}
+      else{const a=t*.05+ph;y+=Math.sin(t*.5+ph)*2.5;x+=Math.cos(a)*25;z+=Math.sin(a)*25;yaw+=Math.sin(t*.1+ph)*.3}
+      eu.set(rx,yaw,rz,'YXZ');q.setFromEuler(eu);p.set(x,y,z);s.set(sc,sh,sc);M.compose(p,q,s);for(let j=0;j<A.ms.length;j++)A.ms[j].setMatrixAt(i,M)}
+      A.ms.forEach(m=>{m.instanceMatrix.needsUpdate=true})})})}
 function routeStart(world,m){
-  const R=ROUTE,D=RDEF[m.route];if(R.base!==D.base)R.fp=null;R.base=D.base;R.L=D.L;R.loop=!!D.loop;R.far=!!D.far;R.warned=false;R.on=true;R.world=world;R.k=-1;R.live=new Map();R.mats={};R.fpsT=0;R.slow=0;
+  const R=ROUTE,D=RDEF[m.route];if(R.base!==D.base)R.fp=null;R.uT=R.uT||{value:0};R.base=D.base;R.L=D.L;R.loop=!!D.loop;R.far=!!D.far;R.warned=false;R.on=true;R.world=world;R.k=-1;R.live=new Map();R.mats={};R.fpsT=0;R.slow=0;
   if(!R.ftex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);R.ftex=new THREE.CanvasTexture(c)}
   R.fl=[];for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:R.ftex,fog:false,depthWrite:false,transparent:true}));s.scale.set(2.2,2.2,1);s.visible=false;s.t=0;world.add(s);R.fl.push(s)}
+  animLoad();
   if(!R.ready)routeLoaders().then(()=>{R.ready=true}).catch(e=>{console.warn(e);toast('The scenery could not load. Check the internet connection.')});
   if(!R.fp){const bs=R.base,lp=R.loop;fetch(bs+'flashes.json').then(r=>r.json()).then(p=>{if(R.base!==bs)return;p.forEach(q=>{if(q.length<4)q[3]=lp?((Math.atan2(-q[2],q[0])+2*Math.PI)%(2*Math.PI))*RB:-q[2]});R.fp=p}).catch(()=>{})}
 }
@@ -408,13 +434,14 @@ function routeTick(d,dt){
     const want=new Set(),zs=new Set(),zz=q=>Math.min(9,Math.floor(q/8));
     for(let q0=k;q0<=k+R.ahead;q0++){if(!R.loop&&q0>80)break;const q=R.loop?q0%80:q0,z=zz(q);want.add('z'+p2(z+1)+'_c'+(q-z*8));zs.add(z);if(!R.far)want.add('bg'+p2(z+1))}
     if(R.far){want.add('far00');for(let z=0;z<10;z++)if(!zs.has(z))want.add('far'+p2(z+1))}
-    R.live.forEach((e,n)=>{if(want.has(n))return;e.dead=true;if(e.obj){R.world.remove(e.obj);e.obj.traverse(o=>{if(o.geometry)o.geometry.dispose()})}R.live.delete(n)});
+    R.live.forEach((e,n)=>{if(want.has(n))return;e.dead=true;if(e.an)e.an.forEach(A=>A.ms.forEach(m=>{R.world.remove(m);m.dispose()}));if(e.obj){R.world.remove(e.obj);e.obj.traverse(o=>{if(o.geometry)o.geometry.dispose()})}R.live.delete(n)});
     const load=(n,e)=>R.gl.load(R.base+n+'.glb',g=>{const sc=g.scene;sc.traverse(o=>{if(o.isMesh){o.material=routeMat(o.material);o.matrixAutoUpdate=false;o.updateMatrix()}});
         if(e.dead||W.world!==R.world){sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});return}e.obj=sc;R.world.add(sc)},undefined,err=>{console.warn('route piece failed',n,err);
         // never hammer the server: at most 2 slow retries per piece, then leave it out
         e.fail=(e.fail||0)+1;if(!R.warned){R.warned=true;toast('Some scenery is missing. Check that the "'+R.base.replace('/','')+'" folder was uploaded.')}
         if(e.fail<3)setTimeout(()=>{if(!e.dead&&W.world===R.world)load(n,e)},15000*e.fail)});
     want.forEach(n=>{if(R.live.has(n))return;const e={};R.live.set(n,e);load(n,e)})}
+  animTick(performance.now()/1000);
   // ease off on slow devices: fewer pieces ahead, closer fog
   if(G.state==='race'&&!G.paused&&R.ahead>2){R.fpsT+=dt;if(dt>1/22)R.slow+=dt;if(R.fpsT>12){if(R.slow>R.fpsT*.5){R.ahead=2;R.k=-1;if(W.scene.fog)W.scene.fog.far=950}R.fpsT=0;R.slow=0}}
   // camera flashes from the photographers near the rider
