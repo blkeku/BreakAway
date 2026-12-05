@@ -147,7 +147,7 @@ const MAPS={
   neon:  {name:'Neon Overdrive',     tag:'Cybercity circuit · short ramps', seed:71,wob:.12,base:4, el:[[3,3,.5]],            sky:['#05030f','#3a1466'],fog:'#2a0f4d',fogD:[110,800],ground:'#1c1936',far:'#141228',verge:'#262248',rough:[.3,.3],drop:0,road:'#0b0d18',edge:'#00e5ff',dash:'#ff2bd6',glow:true,stars:true,light:[1.7,'#c9b6ff',1.4],props:[],deco:'neon'},
   desert:{name:'Ember Canyon',       tag:'Red rock · one long climb',       seed:37,wob:.14,base:18,el:[[14,1,.2],[3,3,1.3]], sky:['#3a2f86','#ffb060'],fog:'#f2b47c',ground:'#c9773f',far:'#a8502a',verge:'#dba060',rough:[8,9],drop:0,light:[1.4,'#ffcf99',2.4],props:[['bush',200,{c:'#b9a23a'}],['rock',260,{c:'#b5532a'}],['pine',70,{c:'#5f7a3a'}]],deco:'ember'},
   forest:{name:'Emerald Wilds',      tag:'Ancient forest · rolling hills',  seed:23,wob:.16,base:12,el:[[6,2,1.1],[2,4,.3]],  sky:['#3f8fd8','#d8f0d8'],fog:'#cfe8d2',fogD:[110,820],ground:'#3f8a3c',far:'#2f6a32',verge:'#6a9a4a',rough:[3.2,3.2],drop:0,props:[['broad',420],['pine',180],['bush',150,{c:'#9a5bd6'}],['column',36],['rock',50]],deco:'emerald'},
-  alpine:{name:'Frozen Summit',      tag:'Alpine challenge · big climbs',   seed:51,wob:.15,base:30,el:[[22,1,2.2],[6,3,.6]], sky:['#2f6fd0','#eaf4ff'],fog:'#e3eef8',ground:'#f2f6fa',far:'#9aa7b6',verge:'#dfe7ee',rough:[6,7],drop:0,peak:150,peakCol:'#ffffff',light:[2.0,'#fff6e8',2.3],part:{c:'#ffffff',s:.07,vy:-3.2,n:420},props:[['snowpine',440],['rock',120,{c:'#8f9aa6'}]],deco:'frozen'},
+  alpine:{name:'Frozen Summit',      tag:'20-mile climb · towns, ice caves, summit', route:true,fogD:[180,1300], seed:51,wob:.15,base:30,el:[[22,1,2.2],[6,3,.6]], sky:['#3350a6','#ffb6b4'],fog:'#d9c2d8',ground:'#cfc8e4',far:'#9aa7b6',verge:'#dfe7ee',rough:[6,7],drop:0,peak:150,peakCol:'#ffffff',light:[1.7,'#ffe0cc',2.3],part:{c:'#ffffff',s:.07,vy:-3.2,n:420},props:[['snowpine',440],['rock',120,{c:'#8f9aa6'}]],deco:'frozen'},
   coast: {name:'Azure Coast',        tag:'Mediterranean ride · mostly flat',seed:11,wob:.10,base:9, el:[[4,2,.4]],            sky:['#2b86e8','#c9ecff'],fog:'#c4e6fb',ground:'#7dbb5c',far:'#6aa852',verge:'#d8c690',rough:[6,.3],drop:-4,sea:'#1f9fd8',peak:55,props:[['palm',120,{side:'in'}],['cypress',150,{side:'in'}],['bush',170,{c:'#e0409a',max:40}],['rock',40,{c:'#cbbf9f'}]],deco:'azure'},
   ruins: {name:'The Forgotten World',tag:'Reclaimed city · rolling',        seed:83,wob:.15,base:10,el:[[5,2,2.0],[2,5,.7]],  sky:['#6f8fa8','#dfe8d8'],fog:'#c9d6c4',fogD:[90,720],ground:'#5f8a4a',far:'#4f7340',verge:'#7f8f6a',rough:[3,3],drop:0,road:'#4a4d4c',props:[['broad',300],['bush',160,{c:'#5a9a48'}],['rock',200,{c:'#8a8f86'}],['pine',80]],deco:'ruins'},
   inferno:{name:'Inferno Island',    tag:'Volcanic ascent · hardest climb', seed:97,wob:.13,base:26,el:[[18,1,1.0],[5,3,.2]], sky:['#1a0b1f','#ff6a2a'],fog:'#5a2318',fogD:[120,900],ground:'#3d2f33',far:'#4a3636',verge:'#4a3d42',sand:'#1e181c',rough:[5,2],drop:-3,sea:'#1b1420',peak:190,peakCol:'#ff6a1a',road:'#262226',light:[1.7,'#ffb98a',2.2],part:{c:'#ffb040',s:.06,vy:2.4,n:300},props:[['palm',170,{c:'#27402b'}],['rock',300,{c:'#1c1719'}]],deco:'inferno'},
@@ -163,7 +163,9 @@ const lapsOf=x=>x.laps||Math.max(1,Math.round(x.dist/LAP));
 function bestTime(rid,map,laps,diff){let b=null;store.rides.forEach(x=>{if(x.rider===rid&&!x.demo&&!x.dnf&&x.map===map&&x.diff===diff&&lapsOf(x)===laps&&x.time>0&&(b==null||x.time<b))b=x.time});return b}
 const odOf=x=>{if(x.avgRes==null||!x.verified||!DIFF[x.diff])return 0;const d=x.avgRes-DIFF[x.diff].knob;return d>=20?.2:d>=10?.1:0};
 const pts=x=>{if(x.demo)return 0;const m=MULT[x.credit]||1;return Math.round((x.dist+(x.sm||0))/1609.34*10*m*(1+bonusOf(x))+(x.gates||0)*GATE_PTS*m)};
-const elevU=(m,u)=>m.base+m.el.reduce((s,[a,f,p])=>s+a*Math.sin(2*Math.PI*f*u+p),0);
+const ROUTE={L:32400,CH:400,base:'frozen/',on:false,ahead:3};
+const rxc=y=>30*Math.sin(y/110)+12*Math.sin(y/45+1.3)+80*Math.sin(y/300+.7)+150*Math.sin(y/1900+2),rzc=y=>.03*y+6*Math.sin(y/170);
+const elevU=(m,u)=>m.route?rzc(u*ROUTE.L):m.base+m.el.reduce((s,[a,f,p])=>s+a*Math.sin(2*Math.PI*f*u+p),0);
 
 /* ---------- storage (falls back to memory if the browser refuses) ---------- */
 const KEY='breakaway.v1',LIVE='breakaway.live';
@@ -295,7 +297,8 @@ function drawSetup(){
     const rv=rivalRange(id,store.set.rider),mine=rv!==d.v;
     b.innerHTML='<b>'+d.name+'</b><small>Knob '+d.knob+'+ · climbs '+(d.knob+CLIMB)+'+</small><small>Rivals '+fSpd(rv[0])+'–'+fSpd(rv[1])+' '+uSpd()+(mine?' · matched to you':'')+'</small><small><b style="display:inline;font-size:13px;color:var(--accent)">'+MULT[id]*10+' points per mile</b></small>';b.onclick=()=>{store.set.diff=id;save();drawSetup()};df.appendChild(b)});
   const ds=$('dists');ds.innerHTML='';
-  [1,2,3,5].forEach(n=>{const b=document.createElement('button');b.className=store.set.laps===n?'sel':'';b.textContent=n+(n>1?' laps · ':' lap · ')+fDist(n*LAP)+' '+uDist();b.onclick=()=>{store.set.laps=n;save();drawSetup()};ds.appendChild(b)});
+  const RT=MAPS[store.set.map].route,opts=RT?[1,5,10,20]:[1,2,3,5];if(!opts.includes(store.set.laps)){store.set.laps=opts[1];save()}
+  opts.forEach(n=>{const b=document.createElement('button');b.className=store.set.laps===n?'sel':'';b.textContent=RT?fDist(n*LAP)+' '+uDist()+(n===20?' · to the summit':''):n+(n>1?' laps · ':' lap · ')+fDist(n*LAP)+' '+uDist();b.onclick=()=>{store.set.laps=n;save();drawSetup()};ds.appendChild(b)});
 }
 function drawGo(){drawSetup();const r=store.riders.find(r=>r.id===store.set.rider),ok=r&&(bike.on||bike.demo);$('goBtn').disabled=!ok;
   $('goHint').textContent=!r?'Pick or add a rider first.':!(bike.on||bike.demo)?'Connect the bike, or turn on demo mode to try it.':bike.demo?'Demo rides are not added to the leaderboard.':''}
@@ -350,7 +353,55 @@ function grid(N,M,fn){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
 const OFF=[-110,-60,-22,-6,6,22,60,160,420];   // metres from road centre; negative = inside the loop
+/* ---------- Frozen Summit: 20-mile route, streamed in 400 m pieces exported from Blender ---------- */
+function buildRoute(m){
+  const ds=2.5,N=Math.round(ROUTE.L/ds),F=()=>new Float32Array(N),T={N,L:ROUTE.L,px:F(),py:F(),pz:F(),tx:F(),tz:F(),sx:F(),sz:F(),grade:F(),climb:[],cx:0,cz:0,capY:0,y0:.12,heightAt:()=>0};
+  for(let i=0;i<N;i++){const y=i*ds,dx=rxc(y+1)-rxc(y-1),l=Math.hypot(dx,2);T.px[i]=rxc(y);T.py[i]=rzc(y);T.pz[i]=-y;T.tx[i]=dx/l;T.tz[i]=-2/l;T.sx[i]=T.tz[i];T.sz[i]=-T.tx[i];T.grade[i]=(rzc(y+1)-rzc(y-1))/l;T.climb[i]=T.grade[i]>.045}
+  return T;
+}
+function routeView(T,SP){const n=640,py=new Float32Array(n),climb=[];for(let i=0;i<n;i++){const k=Math.min(T.N-1,Math.floor(i/n*SP/T.L*T.N));py[i]=T.py[k];climb[i]=T.climb[k]}return{N:n,py,climb,sp:SP}}
+async function routeLoaders(){
+  if(ROUTE.gl)return;
+  const base='https://cdn.jsdelivr.net/npm/three@0.160.0/',TU=base+'build/three.module.min.js';
+  const mod=async(path,swap)=>{const r=await fetch(base+path);if(!r.ok)throw new Error('loader '+r.status);let s=await r.text();s=s.replace(/from\s*'three'/g,"from '"+TU+"'");(swap||[]).forEach(([a,b])=>{s=s.split(a).join(b)});return URL.createObjectURL(new Blob([s],{type:'text/javascript'}))};
+  const bgu=await mod('examples/jsm/utils/BufferGeometryUtils.js');
+  const GL=await import(await mod('examples/jsm/loaders/GLTFLoader.js',[['../utils/BufferGeometryUtils.js',bgu]]));
+  const DR=await import(await mod('examples/jsm/loaders/DRACOLoader.js'));
+  const dr=new DR.DRACOLoader();dr.setDecoderPath(base+'examples/jsm/libs/draco/gltf/');dr.setWorkerLimit(2);
+  ROUTE.gl=new GL.GLTFLoader();ROUTE.gl.setDRACOLoader(dr);
+}
+function routeMat(m){
+  const R=ROUTE,k=m.name||'x';if(R.mats[k])return R.mats[k];
+  const e=m.emissive,E=e?Math.max(e.r,e.g,e.b)*(m.emissiveIntensity==null?1:m.emissiveIntensity):0;let n;
+  if(E>.12){const mx=Math.max(e.r,e.g,e.b)||1,f=Math.min(1,.55+.45*Math.min(1,E));n=new THREE.MeshBasicMaterial({color:new THREE.Color(e.r/mx*f,e.g/mx*f,e.b/mx*f),side:THREE.DoubleSide})}
+  else n=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():'#fff',vertexColors:!!m.vertexColors,side:THREE.DoubleSide});
+  return R.mats[k]=n;
+}
+function routeStart(world){
+  const R=ROUTE;R.on=true;R.world=world;R.k=-1;R.live=new Map();R.mats={};R.fpsT=0;R.slow=0;
+  if(!R.ftex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);R.ftex=new THREE.CanvasTexture(c)}
+  R.fl=[];for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:R.ftex,fog:false,depthWrite:false,transparent:true}));s.scale.set(2.2,2.2,1);s.visible=false;s.t=0;world.add(s);R.fl.push(s)}
+  if(!R.ready)routeLoaders().then(()=>{R.ready=true}).catch(e=>{console.warn(e);toast('Frozen Summit scenery could not load. Check the internet connection.')});
+  if(!R.fp)fetch(R.base+'flashes.json').then(r=>r.json()).then(p=>{R.fp=p}).catch(()=>{});
+}
+function routeTick(d,dt){
+  const R=ROUTE;if(!R.on||W.world!==R.world)return;
+  const dd=((d%R.L)+R.L)%R.L,k=Math.floor(dd/R.CH),p2=n=>String(n).padStart(2,'0');
+  if(R.ready&&k!==R.k){R.k=k;
+    const want=new Set(),zz=q=>Math.min(9,Math.floor(q/8));
+    for(let q=k;q<=Math.min(80,k+R.ahead);q++){const z=zz(q);want.add('z'+p2(z+1)+'_c'+(q-z*8));want.add('bg'+p2(z+1))}
+    R.live.forEach((e,n)=>{if(want.has(n))return;e.dead=true;if(e.obj){R.world.remove(e.obj);e.obj.traverse(o=>{if(o.geometry)o.geometry.dispose()})}R.live.delete(n)});
+    want.forEach(n=>{if(R.live.has(n))return;const e={};R.live.set(n,e);
+      R.gl.load(R.base+n+'.glb',g=>{const sc=g.scene;sc.traverse(o=>{if(o.isMesh){o.material=routeMat(o.material);o.matrixAutoUpdate=false;o.updateMatrix()}});
+        if(e.dead||W.world!==R.world){sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});return}e.obj=sc;R.world.add(sc)},undefined,err=>{console.warn('route piece failed',n,err);R.live.delete(n);R.k=-1})})}
+  // ease off on slow devices: fewer pieces ahead, closer fog
+  if(G.state==='race'&&!G.paused&&R.ahead>2){R.fpsT+=dt;if(dt>1/22)R.slow+=dt;if(R.fpsT>12){if(R.slow>R.fpsT*.5){R.ahead=2;R.k=-1;if(W.scene.fog)W.scene.fog.far=950}R.fpsT=0;R.slow=0}}
+  // camera flashes from the photographers near the rider
+  if(R.fl){R.fl.forEach(s=>{if(s.t>0){s.t-=dt;if(s.t<=0)s.visible=false}});
+    if(R.fp&&Math.random()<dt*8){const c=R.fp.filter(p=>{const a=-p[2]-dd;return a>5&&a<90});if(c.length){const p=c[Math.floor(Math.random()*c.length)],s=R.fl.find(s=>s.t<=0);if(s){s.position.set(p[0],p[1],p[2]);s.visible=true;s.t=.08}}}}
+}
 function buildTrack(m){
+  if(m.route)return buildRoute(m);
   const r=rnd(m.seed),n=14,R=LAP/(2*Math.PI),pts=[];
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=R*(1+m.wob*(r()*2-1));pts.push(new THREE.Vector3(Math.cos(a)*rr,0,Math.sin(a)*rr))}
   let c=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.5);const k=LAP/c.getLength();pts.forEach(p=>p.multiplyScalar(k));
@@ -508,6 +559,7 @@ function buildWorld(id){
   const m=MAPS[id],T=buildTrack(m),N=T.N,M=OFF.length;
   if(W.world){W.scene.remove(W.world);W.world.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
   const world=W.world=new THREE.Group();W.scene.add(world);W.T=T;W.map=m;
+  W.cam.near=m.route?.3:.08;W.cam.updateProjectionMatrix();
   const fd=m.fogD||[140,950];W.scene.fog=new THREE.Fog(m.fog,fd[0],fd[1]);
   const L=m.light||[1.9,'#fff3dc',2.4];W.hemi.intensity=L[0];W.sun.color.set(L[1]);W.sun.intensity=L[2];W.hemi.color.set(m.sky[1]);W.hemi.groundColor.set(m.ground);
   // sky dome first, so maps can hang suns, planets and stars on it
@@ -518,7 +570,7 @@ function buildWorld(id){
   if(m.stars){const sr=rnd(m.seed+3),sp=[];for(let n=0;n<800;n++){const a=sr()*6.283,e=Math.asin(sr()*.95+.03);sp.push(Math.cos(a)*Math.cos(e)*1750,Math.sin(e)*1750,Math.sin(a)*Math.cos(e)*1750)}
     const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));const st=new THREE.Points(sg,new THREE.PointsMaterial({color:'#ffffff',size:2.2,sizeAttenuation:false,fog:false,depthWrite:false}));st.renderOrder=-1;W.dome.add(st)}
   const C=mk(world,T,m),lam=o=>new THREE.MeshLambertMaterial(Object.assign({vertexColors:true,side:THREE.DoubleSide},o)),unlit=()=>new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
-  if(!m.float){
+  if(!m.float&&!m.route){
     const cg=rgb(m.ground),cf=rgb(m.far),cv=rgb(m.verge),sand=rgb(m.sand||'#e6d39a'),snow=rgb('#f4f7fb');
     const tc=(h,a)=>m.sea&&h<1.6?sand:m.snow&&h>m.snow?snow:a<=6?cv:a>=160?cf:cg;
     world.add(new THREE.Mesh(grid(N,M,(i,j,t)=>{const o=OFF[j],h=T.H[i*M+j],c=tc(h,Math.abs(o));t[0]=T.px[i]+T.sx[i]*o;t[1]=h;t[2]=T.pz[i]+T.sz[i]*o;t[3]=c[0];t[4]=c[1];t[5]=c[2]}),lam({flatShading:true})));
@@ -527,6 +579,7 @@ function buildWorld(id){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();world.add(new THREE.Mesh(g,lam({flatShading:true})));
   }
   // road, edge lines (always amber on climbs), centre dashes
+  if(!m.route){
   const road=rgb(m.road||'#3a3d44'),edge=rgb(m.edge||'#f2f2f2'),dash=rgb(m.dash||'#f2f2f2'),amber=rgb('#ffb020'),lineMat=()=>m.glow?unlit():lam();
   const strip=(offs,y,cfn)=>grid(N,offs.length,(i,j,t)=>{const o=offs[j],c=cfn(i);t[0]=T.px[i]+T.sx[i]*o;t[1]=T.py[i]+y;t[2]=T.pz[i]+T.sz[i]*o;t[3]=c[0];t[4]=c[1];t[5]=c[2]});
   world.add(new THREE.Mesh(strip([-3.7,3.7],.02,()=>road),lam()));
@@ -536,13 +589,15 @@ function buildWorld(id){
    [-4.3,4.3].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.3,5.4,.3),pm);p.position.set(x,2.7,0);a.add(p)});
    const b=new THREE.Mesh(new THREE.BoxGeometry(9.2,1,.35),bm);b.position.y=5;a.add(b);
    a.position.set(T.px[0],T.py[0],T.pz[0]);a.rotation.y=Math.atan2(-T.tx[0],-T.tz[0]);world.add(a)}
+  }
   if(m.sea){const s=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:m.sea}));s.position.set(T.cx,0,T.cz);world.add(s)}
-  if(!m.float)addProps(T,m,C);
-  if(DECO[m.deco])DECO[m.deco](C);
+  if(!m.float&&!m.route)addProps(T,m,C);
+  if(!m.route&&DECO[m.deco])DECO[m.deco](C);
   W.part=null;
   if(m.part){const n=m.part.n,pp=new Float32Array(n*3),pr=rnd(m.seed+9);for(let k=0;k<n;k++){pp[k*3]=(pr()-.5)*44;pp[k*3+1]=(pr()-.5)*24;pp[k*3+2]=(pr()-.5)*44}
     const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
     const ps=new THREE.Points(pg,new THREE.PointsMaterial({color:m.part.c,size:m.part.s,transparent:true,opacity:.9,fog:false,depthWrite:false}));ps.frustumCulled=false;world.add(ps);W.part={ps,vy:m.part.vy,x:null}}
+  if(m.route)routeStart(world);else ROUTE.on=false;
 }
 function moveParticles(dt){
   const P=W.part;if(!P)return;const rp=W.rig.position,a=P.ps.geometry.attributes.position,v=a.array;
@@ -577,12 +632,12 @@ function pedal(g,da){
     setBar(L.th,x*.8,hy,hz,x,ky,kz);setBar(L.sh,x,ky,kz,x,py,pz)});
 }
 function place(obj,d,lat,T){
-  const u=((d%LAP)+LAP)%LAP/LAP*T.N,i=Math.floor(u)%T.N,j=(i+1)%T.N,f=u-Math.floor(u);
+  const LL=T.L||LAP,u=((d%LL)+LL)%LL/LL*T.N,i=Math.floor(u)%T.N,j=(i+1)%T.N,f=u-Math.floor(u);
   const tx=lerp(T.tx[i],T.tx[j],f),tz=lerp(T.tz[i],T.tz[j],f);
-  obj.position.set(lerp(T.px[i],T.px[j],f)+lerp(T.sx[i],T.sx[j],f)*lat,lerp(T.py[i],T.py[j],f)+.03,lerp(T.pz[i],T.pz[j],f)+lerp(T.sz[i],T.sz[j],f)*lat);
+  obj.position.set(lerp(T.px[i],T.px[j],f)+lerp(T.sx[i],T.sx[j],f)*lat,lerp(T.py[i],T.py[j],f)+.03+(T.y0||0),lerp(T.pz[i],T.pz[j],f)+lerp(T.sz[i],T.sz[j],f)*lat);
   obj.rotation.set(Math.atan(lerp(T.grade[i],T.grade[j],f)),Math.atan2(-tx,-tz),0,'YXZ');
 }
-const idxAt=d=>Math.floor(((d%LAP)+LAP)%LAP/LAP*W.T.N)%W.T.N;
+const idxAt=d=>{const LL=W.T.L||LAP;return Math.floor(((d%LL)+LL)%LL/LL*W.T.N)%W.T.N};
 
 function initGL(){
   if(W.r)return;
@@ -715,6 +770,7 @@ function frame(){
   if(G.popT>0){G.popT-=dt;const k=Math.min(1,(2.6-G.popT)/.18)*(G.popT<.3?Math.max(0,G.popT/.3):1);$('pop').style.transform='scale('+k.toFixed(3)+')';W.pop3.visible=vr;W.pop3.scale.setScalar(Math.max(.001,k));if(G.popT<=0){$('pop').style.display='none';W.pop3.visible=false}}
   G.place=1+G.ai.filter(a=>a.fin||a.d>G.d).length;
   G.hudT-=dt;if(G.hudT<=0){G.hudT=.12;drawHUD(vGame);if(vr)W.hudTex.needsUpdate=true}
+  routeTick(G.d,dt);
   W.r.render(W.scene,W.cam);
 }
 function setMsgIf(t){if(G.msg!==t)setMsg(t)}
@@ -753,15 +809,16 @@ function drawHUD(vGame){
       x.fillStyle=c>=1?'#35b37e':c>=.5?'#ffb21a':'#ffe14a';x.beginPath();x.roundRect(bx,by,bw*Math.max(.02,c),bh,14);x.fill();
       txt(Math.round(c*100)+'%',bx+bw/2,by+33,28,'#111','center',900)}
     return}
-  // lap profile strip
-  const sx=40,sw=1320,sy=246,sh=62,lo=Math.min(...T.py)-2,hi=Math.max(Math.max(...T.py),lo+25),yy=v=>sy+sh-(v-lo)/(hi-lo)*sh;
-  for(let pass=0;pass<2;pass++){x.beginPath();x.moveTo(sx,sy+sh);for(let i=0;i<=T.N;i+=4)x.lineTo(sx+sw*i/T.N,yy(T.py[i%T.N]));x.lineTo(sx+sw,sy+sh);x.closePath();
-    if(pass===0){x.fillStyle='#3a4660';x.fill()}else{x.save();x.clip();x.fillStyle='rgba(255,176,32,.75)';let i=0;while(i<T.N){if(T.climb[i]){let j=i;while(j<T.N&&T.climb[j])j++;x.fillRect(sx+sw*i/T.N,sy,sw*(j-i)/T.N,sh);i=j}else i++}x.restore()}}
-  const mark=(d,col,big)=>{const u=((d%LAP)+LAP)%LAP/LAP,px=sx+sw*u,py=yy(T.py[Math.floor(u*T.N)%T.N])-9;x.beginPath();x.arc(px,py,big?11:7,0,7);x.fillStyle=col;x.fill();if(big){x.lineWidth=4;x.strokeStyle='#fff';x.stroke()}};
-  const lapN=Math.floor(G.d/LAP);G.gates.forEach(g=>{if(!g.st&&Math.floor(g.d/LAP)===lapN){const u=(g.d%LAP)/LAP;txt('⚡',sx+sw*u,yy(T.py[Math.floor(u*T.N)%T.N])-4,30,'#ffe14a','center',900)}});
+  // lap profile strip (the whole ride on a route map)
+  const SP=T.L?Math.min(T.L,G.goal):LAP,V=T.L?(G.vt&&G.vt.sp===SP?G.vt:(G.vt=routeView(T,SP))):T;
+  const sx=40,sw=1320,sy=246,sh=62,lo=Math.min(...V.py)-2,hi=Math.max(Math.max(...V.py),lo+25),yy=v=>sy+sh-(v-lo)/(hi-lo)*sh;
+  for(let pass=0;pass<2;pass++){x.beginPath();x.moveTo(sx,sy+sh);for(let i=0;i<=V.N;i+=4)x.lineTo(sx+sw*i/V.N,yy(V.py[Math.min(i,V.N-1)]));x.lineTo(sx+sw,sy+sh);x.closePath();
+    if(pass===0){x.fillStyle='#3a4660';x.fill()}else{x.save();x.clip();x.fillStyle='rgba(255,176,32,.75)';let i=0;while(i<V.N){if(V.climb[i]){let j=i;while(j<V.N&&V.climb[j])j++;x.fillRect(sx+sw*i/V.N,sy,sw*(j-i)/V.N,sh);i=j}else i++}x.restore()}}
+  const mark=(d,col,big)=>{const u=((d%SP)+SP)%SP/SP,px=sx+sw*u,py=yy(V.py[Math.floor(u*V.N)%V.N])-9;x.beginPath();x.arc(px,py,big?11:7,0,7);x.fillStyle=col;x.fill();if(big){x.lineWidth=4;x.strokeStyle='#fff';x.stroke()}};
+  const lapN=Math.floor(G.d/SP);G.gates.forEach(g=>{if(!g.st&&Math.floor(g.d/SP)===lapN){const u=(g.d%SP)/SP;txt('⚡',sx+sw*u,yy(V.py[Math.floor(u*V.N)%V.N])-4,30,'#ffe14a','center',900)}});
   G.ai.forEach(a=>mark(a.d,a.color));mark(G.d,G.me.color,true);
   if(G.lvl>0)txt('STREAK ×'+(1+G.lvl).toFixed(1),sx+sw*.78,sy-8,22,'#ffb020','center',900);
-  txt('Lap '+Math.min(store.set.laps,Math.floor(G.d/LAP)+1)+' of '+store.set.laps,sx+150,sy-8,22,'#93a0b8');txt(fDist(Math.min(G.d,G.goal))+' / '+fDist(G.goal)+' '+uDist(),sx+sw/2,sy-8,24,'#fff','center',800);txt('amber = climb',sx+sw,sy-8,20,'#ffb020','right');
+  txt((T.L?'Mile ':'Lap ')+Math.min(store.set.laps,Math.floor(G.d/LAP)+1)+' of '+store.set.laps,sx+150,sy-8,22,'#93a0b8');txt(fDist(Math.min(G.d,G.goal))+' / '+fDist(G.goal)+' '+uDist(),sx+sw/2,sy-8,24,'#fff','center',800);txt('amber = climb',sx+sw,sy-8,20,'#ffb020','right');
 }
 
 function finish(early){
