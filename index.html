@@ -100,7 +100,7 @@ h1,h2,h3{margin:0}
 </style>
 <section class="screen" id="result">
   <div class="top"><div class="logo">Ride <span>complete</span></div></div>
-  <div class="card"><div class="place" id="rPlace"></div><div id="rSub" class="dim" style="margin:6px 0 12px"></div><div id="rPts" style="font-size:22px;font-weight:800;margin-bottom:10px"></div><div id="rBadge"></div><p class="small dim" id="rWhy"></p></div>
+  <div class="card"><div class="place" id="rPlace"></div><div id="rSub" class="dim" style="margin:6px 0 12px"></div><div id="rPts" style="font-size:22px;font-weight:800;margin-bottom:10px"></div><div id="rBon" class="row" style="margin-bottom:10px"></div><div id="rBadge"></div><p class="small dim" id="rWhy"></p></div>
   <div class="card"><h3>Your numbers</h3><div class="stats" id="rStats"></div></div>
   <div class="card"><h3>Speed (white) · knob (colored) · knob target (dashed)</h3><canvas id="chart" width="900" height="260"></canvas></div>
   <div class="row"><button class="go" id="againBtn" style="flex:1">Ride again</button><button id="rBoardBtn">🏆 Leaderboard</button></div>
@@ -122,7 +122,7 @@ h1,h2,h3{margin:0}
   <div class="top"><div class="logo">Leader<span>board</span></div><button id="backBtn">← Back</button></div>
   <div class="card"><h3>Total points by rider</h3><div id="lbRows"></div>
     <div class="legend" style="margin-top:10px"><span><i style="background:var(--easy)"></i>Easy</span><span><i style="background:var(--normal)"></i>Normal</span><span><i style="background:var(--hard)"></i>Difficult</span><span><i style="background:var(--legend)"></i>Legendary</span><span><i style="background:#56617a"></i>Not confirmed</span></div>
-    <p class="small dim">Points = real miles × 10 × difficulty (Easy ×1, Normal ×1.5, Difficult ×2, Legendary ×2.75). Finishing adds 10%, plus 25% / 15% / 10% for 1st / 2nd / 3rd. Each turbo gate hit adds 5 × difficulty. Keeping the knob on target builds a streak worth up to ×1.5 on the miles ridden during it. Bar colors show the difficulty the bike's knob confirmed, not just the one picked.</p></div>
+    <p class="small dim">Points = real miles × 10 × difficulty (Easy ×1, Normal ×1.5, Difficult ×2, Legendary ×2.75). Finishing adds 10%, plus 25% / 15% / 10% for 1st / 2nd / 3rd. Beating your best time on a course adds 15% (5% if within 5% of it). Riding with the knob 10+ above target adds 10%, 20+ adds 20%. Each turbo gate hit adds 5 × difficulty. Keeping the knob on target builds a streak worth up to ×1.5 on the miles ridden during it. Bar colors show the difficulty the bike's knob confirmed, not just the one picked.</p></div>
   <div class="card"><h3>Ride log</h3><div id="rideRows"></div></div>
   <div class="row"><button id="csvBtn">Copy ride log (CSV)</button><button id="delBtn">Remove selected rider</button></div>
   <p class="small dim">Riders and rides are shared with every device that opens this game. Demo rides stay on this device.</p>
@@ -138,10 +138,10 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 /* ---------- game rules ---------- */
 const CLIMB=10, TOL=2, NEED=0.85;            // +10 knob on climbs, 2 levels of slack, 85% of ride on target
 const DIFF={
-  easy:  {name:'Easy',     knob:20,v:[17,21],color:'#35b37e'},
-  normal:{name:'Normal',   knob:35,v:[22,26],color:'#4a90e2'},
-  hard:  {name:'Difficult',knob:50,v:[27,31],color:'#f08a3c'},
-  legend:{name:'Legendary',knob:65,v:[32,37],color:'#a56bf5'}};
+  easy:  {name:'Easy',     knob:20,v:[22.5,27.5],color:'#35b37e'},
+  normal:{name:'Normal',   knob:35,v:[27.5,32],color:'#4a90e2'},
+  hard:  {name:'Difficult',knob:50,v:[30.5,35.5],color:'#f08a3c'},
+  legend:{name:'Legendary',knob:65,v:[35.5,40],color:'#a56bf5'}};
 const ORDER=['easy','normal','hard','legend'];
 const MAPS={
   neon:  {name:'Neon Overdrive',     tag:'Cybercity circuit · short ramps', seed:71,wob:.12,base:4, el:[[3,3,.5]],            sky:['#05030f','#3a1466'],fog:'#2a0f4d',fogD:[110,800],ground:'#1c1936',far:'#141228',verge:'#262248',rough:[.3,.3],drop:0,road:'#0b0d18',edge:'#00e5ff',dash:'#ff2bd6',glow:true,stars:true,light:[1.7,'#c9b6ff',1.4],props:[],deco:'neon'},
@@ -154,8 +154,14 @@ const MAPS={
   sky:   {name:'Celestial Circuit',  tag:'Gravity realms · floating road',  seed:113,wob:.17,base:40,el:[[10,2,.9],[4,3,2.2]],sky:['#12072e','#b56cff'],fog:'#8a5fd6',fogD:[160,1100],ground:'#6ccf7a',far:'#5b4a7a',verge:'#6ccf7a',rough:[0,0],drop:0,float:true,road:'#2a1d5a',edge:'#6ee7ff',dash:'#ff9be8',glow:true,stars:true,light:[1.5,'#e6ccff',1.5],part:{c:'#ffd9ff',s:.06,vy:.6,n:260},props:[],deco:'sky'}};
 const LAP=1609.34;
 const MULT={easy:1,normal:1.5,hard:2,legend:2.75,none:.75,unknown:1},PLACE={1:.25,2:.15,3:.10},FINISH=.10;
-const bonusOf=x=>x.dnf?0:FINISH+(PLACE[x.place]||0);
-const GATE_PTS=5,TURBO_S=5,TURBO_X=1.5,ZONE=150;
+const bonusOf=x=>(x.dnf?0:FINISH+(PLACE[x.place]||0)+(x.pbB||0))+odOf(x);
+const GATE_PTS=5,TURBO_S=5,TURBO_X=1.5,ZONE=150,GATE_NEED=.15,GATE_FILL=10;
+const PACE={easy:[.85,1],normal:[.95,1.08],hard:[1.02,1.15],legend:[1.10,1.25]};
+function paceOf(rid){const r=store.rides.filter(x=>x.rider===rid&&!x.demo&&x.dist>400&&x.avgV>5).slice(-5);return r.length>=3?r.reduce((a,x)=>a+x.avgV,0)/r.length:null}
+function rivalRange(diff,rid){const f=DIFF[diff].v,p=paceOf(rid);if(!p)return f;const k=PACE[diff];return[Math.min(f[1]*1.3,Math.max(f[0]*.8,p*k[0])),Math.min(f[1]*1.35,Math.max(f[1]*.8,p*k[1]))]}
+const lapsOf=x=>x.laps||Math.max(1,Math.round(x.dist/LAP));
+function bestTime(rid,map,laps,diff){let b=null;store.rides.forEach(x=>{if(x.rider===rid&&!x.demo&&!x.dnf&&x.map===map&&x.diff===diff&&lapsOf(x)===laps&&x.time>0&&(b==null||x.time<b))b=x.time});return b}
+const odOf=x=>{if(x.avgRes==null||!x.verified||!DIFF[x.diff])return 0;const d=x.avgRes-DIFF[x.diff].knob;return d>=20?.2:d>=10?.1:0};
 const pts=x=>{if(x.demo)return 0;const m=MULT[x.credit]||1;return Math.round((x.dist+(x.sm||0))/1609.34*10*m*(1+bonusOf(x))+(x.gates||0)*GATE_PTS*m)};
 const elevU=(m,u)=>m.base+m.el.reduce((s,[a,f,p])=>s+a*Math.sin(2*Math.PI*f*u+p),0);
 
@@ -179,7 +185,7 @@ function cleanRider(r){if(typeof r.id!=='string'||!okId(r.id)||typeof r.name!=='
 function cleanRide(x){const id=String(x.id),lv=v=>ORDER.includes(v)||v==='none'?v:'unknown';
   if(!okId(id)||!MAPS[x.map]||!DIFF[x.diff]||typeof x.rider!=='string')return null;
   return{id,t:num(x.t),rider:x.rider,map:x.map,diff:x.diff,confirmed:lv(x.confirmed),verified:x.verified===true,credit:lv(x.credit),pct:x.pct==null?null:num(x.pct),dist:num(x.dist),time:num(x.time),place:x.place==null?null:Math.round(num(x.place)),of:Math.round(num(x.of))||6,dnf:x.dnf===true,
-    avgV:num(x.avgV),maxV:num(x.maxV),avgCad:num(x.avgCad),avgPow:x.avgPow==null?null:num(x.avgPow),avgRes:x.avgRes==null?null:num(x.avgRes),kcal:x.kcal==null?null:num(x.kcal),gates:Math.round(num(x.gates)),gatesTot:Math.round(num(x.gatesTot)),sm:num(x.sm),streak:num(x.streak),demo:false}}
+    avgV:num(x.avgV),maxV:num(x.maxV),avgCad:num(x.avgCad),avgPow:x.avgPow==null?null:num(x.avgPow),avgRes:x.avgRes==null?null:num(x.avgRes),kcal:x.kcal==null?null:num(x.kcal),gates:Math.round(num(x.gates)),gatesTot:Math.round(num(x.gatesTot)),sm:num(x.sm),streak:num(x.streak),laps:Math.round(num(x.laps))||null,best:x.best==null?null:num(x.best),pbB:[.05,.15].includes(x.pbB)?x.pbB:0,demo:false}}
 async function hashPin(id,pin){const s='breakaway:'+id+':'+pin;
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)}
   catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return'x'+h.toString(16)}}
@@ -286,11 +292,12 @@ function drawSetup(){
   Object.entries(MAPS).forEach(([id,m])=>{const b=document.createElement('button');b.className='map'+(store.set.map===id?' sel':'');b.innerHTML=mapSvg(m)+'<b>'+m.name+'</b><small>'+m.tag+'</small>';b.onclick=()=>{store.set.map=id;save();drawSetup()};mp.appendChild(b)});
   const df=$('diffs');df.innerHTML='';
   ORDER.forEach(id=>{const d=DIFF[id],b=document.createElement('button');b.className='diff'+(store.set.diff===id?' sel':'');b.style.borderLeftColor=d.color;
-    b.innerHTML='<b>'+d.name+'</b><small>Knob '+d.knob+'+ · climbs '+(d.knob+CLIMB)+'+</small><small>Rivals '+fSpd(d.v[0])+'–'+fSpd(d.v[1])+' '+uSpd()+'</small><small><b style="display:inline;font-size:13px;color:var(--accent)">'+MULT[id]*10+' points per mile</b></small>';b.onclick=()=>{store.set.diff=id;save();drawSetup()};df.appendChild(b)});
+    const rv=rivalRange(id,store.set.rider),mine=rv!==d.v;
+    b.innerHTML='<b>'+d.name+'</b><small>Knob '+d.knob+'+ · climbs '+(d.knob+CLIMB)+'+</small><small>Rivals '+fSpd(rv[0])+'–'+fSpd(rv[1])+' '+uSpd()+(mine?' · matched to you':'')+'</small><small><b style="display:inline;font-size:13px;color:var(--accent)">'+MULT[id]*10+' points per mile</b></small>';b.onclick=()=>{store.set.diff=id;save();drawSetup()};df.appendChild(b)});
   const ds=$('dists');ds.innerHTML='';
   [1,2,3,5].forEach(n=>{const b=document.createElement('button');b.className=store.set.laps===n?'sel':'';b.textContent=n+(n>1?' laps · ':' lap · ')+fDist(n*LAP)+' '+uDist();b.onclick=()=>{store.set.laps=n;save();drawSetup()};ds.appendChild(b)});
 }
-function drawGo(){const r=store.riders.find(r=>r.id===store.set.rider),ok=r&&(bike.on||bike.demo);$('goBtn').disabled=!ok;
+function drawGo(){drawSetup();const r=store.riders.find(r=>r.id===store.set.rider),ok=r&&(bike.on||bike.demo);$('goBtn').disabled=!ok;
   $('goHint').textContent=!r?'Pick or add a rider first.':!(bike.on||bike.demo)?'Connect the bike, or turn on demo mode to try it.':bike.demo?'Demo rides are not added to the leaderboard.':''}
 $('addRider').onsubmit=async e=>{e.preventDefault();const n=$('riderName').value.trim(),p=$('riderPin').value;if(!n)return;
   if(!/^\d{4}$/.test(p)){toast('Choose a 4-digit PIN for this rider.');return}
@@ -628,12 +635,12 @@ $('resumeEnd').onclick=()=>{const R=readLive();clearLive();if(!R)return drawResu
 function startRace(R){
   if(!THREE){toast('The 3D engine did not load. Reload the page.');return}
   initGL();show('race');W.size();
-  const me=store.riders.find(r=>r.id===store.set.rider),D=DIFF[store.set.diff];
+  const me=store.riders.find(r=>r.id===store.set.rider),D=DIFF[store.set.diff],RV=rivalRange(store.set.diff,me.id);
   buildWorld(store.set.map);
   (G.models||[]).forEach(o=>W.scene.remove(o));G.models=[];
   const rr=rnd(Date.now()&0xffff);
-  Object.assign(G,{state:'ready',me,diff:store.set.diff,D,goal:store.set.laps*LAP,d:0,v:0,t:0,cd:0,move:0,sumV:0,maxV:0,sumCad:0,sumPow:0,nPow:0,sumRes:0,resT:0,ok:{easy:0,normal:0,hard:0,legend:0},samples:[],nextS:0,finished:0,kj:0,hudT:0,place:1,paused:false,arm:false,still:0,snapT:5,demo:bike.demo,real:0,avg:0,turbo:0,charge:0,zone:false,gate:null,hits:0,sm:0,streakT:0,offT:0,lvl:0,bestLvl:0,popT:0,gates:genGates(store.set.laps*LAP),
-    ai:RIVALS.map(([name,color],k)=>({name,color,lane:LANES[k],d:0,v:0,base:lerp(D.v[0],D.v[1],k/4)+(rr()-.5),p1:rr()*6,p2:rr()*6,fin:0,model:makeRider(color,name)}))});
+  Object.assign(G,{state:'ready',me,diff:store.set.diff,D,goal:store.set.laps*LAP,d:0,v:0,t:0,cd:0,move:0,sumV:0,maxV:0,sumCad:0,sumPow:0,nPow:0,sumRes:0,resT:0,ok:{easy:0,normal:0,hard:0,legend:0},samples:[],nextS:0,finished:0,kj:0,hudT:0,place:1,paused:false,arm:false,still:0,snapT:5,demo:bike.demo,real:0,avg:0,turbo:0,charge:0,zone:false,gate:null,hits:0,sm:0,streakT:0,offT:0,lvl:0,bestLvl:0,popT:0,gates:genGates(store.set.laps*LAP),best:bike.demo?null:bestTime(me.id,store.set.map,store.set.laps,store.set.diff),
+    ai:RIVALS.map(([name,color],k)=>({name,color,lane:LANES[k],d:0,v:0,base:lerp(RV[0],RV[1],k/4)+(rr()-.5),climber:k%2===1,p1:rr()*6,p2:rr()*6,fin:0,model:makeRider(color,name)}))});
   G.ai.forEach(a=>{W.scene.add(a.model);G.models.push(a.model)});
   G.pm=makeRider(me.color);W.scene.add(G.pm);G.models.push(G.pm);
   $('demoCtl').style.display=bike.demo?'block':'none';$('dSpd').value=0;$('startBtn').hidden=false;
@@ -682,16 +689,16 @@ function frame(){
     G.lvl=Math.min(.5,Math.floor(G.streakT/120)*.1);G.sm+=dm*G.lvl;G.bestLvl=Math.max(G.bestLvl,G.lvl);
     const gt=G.gates.find(g=>!g.st);G.gate=null;
     if(gt){
-      if(G.d>=gt.d){gt.st=G.charge>=1?1:2;if(gt.mesh)gt.mesh.visible=false;
+      if(G.d>=gt.d){gt.st=G.charge>=.9?1:2;if(gt.mesh)gt.mesh.visible=false;
         if(gt.st===1){G.turbo=TURBO_S;G.hits++;pop('TURBO!',TURBO_S+' seconds of boost','#ffb21a')}else pop('MISSED!',"You'll get 'em next time",'#4fb8ff');
         G.charge=0;G.zone=false}
       else if(G.d>=gt.d-ZONE){if(!G.zone){G.zone=true;G.base=Math.max(12,G.avg);G.charge=0}
-        if(G.charge<1)G.charge=Math.max(0,Math.min(1,G.charge+(G.v>=G.base?Math.min(1.3,Math.max(.15,(G.v/G.base-1)/.1))/7:-.03)*dt));G.gate=gt}}
+        const up=G.v/G.base-1;G.charge=Math.max(0,Math.min(1,G.charge+(up>=.05?Math.min(1.2,up/GATE_NEED)/GATE_FILL:-.08)*dt));G.gate=gt}}
     if(G.v>3){G.move+=dt;G.sumV+=G.v*dt;G.sumCad+=B.cad*dt;if(B.power!=null){G.sumPow+=B.power*dt;G.nPow+=dt;G.kj+=B.power*dt/1000}
       if(B.res!=null){G.resT+=dt;G.sumRes+=B.res*dt;const cl=T.climb[idxAt(G.d)]?CLIMB:0;ORDER.forEach(k=>{if(B.res>=DIFF[k].knob+cl-TOL)G.ok[k]+=dt})}}
     G.maxV=Math.max(G.maxV,G.v);
     if(G.t>=G.nextS){G.samples.push([Math.round(G.t),+G.v.toFixed(1),Math.round(B.cad),B.power,B.res==null?null:Math.round(B.res),target]);G.nextS+=5}
-    G.ai.forEach(a=>{const g=T.grade[idxAt(a.d)],tf=T.climb[idxAt(a.d)]?.88:g<-.018?1.07:1;
+    G.ai.forEach(a=>{const g=T.grade[idxAt(a.d)],tf=(T.climb[idxAt(a.d)]?(a.climber?1.03:.9):g<-.018?1.06:1)*(G.goal-a.d<200?1.08:1);
       const want=a.base*(1+.06*Math.sin(G.t/17+a.p1)+.03*Math.sin(G.t/5+a.p2))*tf*Math.min(1,G.t/8+.25);
       a.v+=(want-a.v)*Math.min(1,dt*1.5);a.d+=a.v/3.6*dt;if(!a.fin&&a.d>=G.goal){a.fin=G.t;G.finished++}});
     if(G.d>=G.goal){finish(false);return}
@@ -731,8 +738,9 @@ function drawHUD(vGame){
   else{txt('▲ TURN UP TO '+G.target,kx,160,34,'#ef5b5b','left',900);txt('Speed cut '+Math.round((1-G.pen)*100)+'% until you do',kx,192,22,'#93a0b8')}
   if(G.state==='race'&&!climb&&T.climb[idxAt(G.d+70)])txt('Climb ahead: knob '+(G.D.knob+CLIMB),kx,192,24,'#ffb020','left',800);
   // position
-  txt(ord(G.place),1050,112,84,'#fff','left',900);txt('of '+(G.ai.length+1),1054,146,24,'#93a0b8');
+  txt(ord(G.place),1040,108,74,'#fff','left',900);txt('of '+(G.ai.length+1),1044,142,24,'#93a0b8');
   txt(fTime(G.t),1360,84,48,'#fff','right',800);
+  if(G.best){const dl=G.best*Math.min(1,G.d/G.goal)-G.t;txt('Best '+fTime(G.best)+(G.state==='race'&&G.t>5?' · '+Math.abs(Math.round(dl))+' s '+(dl>=0?'ahead':'behind'):''),1360,122,19,G.state!=='race'||G.t<=5?'#93a0b8':dl>=0?'#35b37e':'#ef5b5b','right',800)}
   const ahead=G.ai.filter(a=>a.d>G.d).sort((a,b)=>a.d-b.d)[0],behind=G.ai.filter(a=>a.d<=G.d).sort((a,b)=>b.d-a.d)[0];
   if(ahead)txt('▲ '+ahead.name+' +'+Math.round(ahead.d-G.d)+' m',1360,156,24,ahead.color,'right',800);
   if(behind)txt('▼ '+behind.name+' −'+Math.round(G.d-behind.d)+' m',1360,188,24,behind.color,'right',800);
@@ -741,7 +749,7 @@ function drawHUD(vGame){
     if(G.turbo>0){txt('TURBO!  +'+Math.round((TURBO_X-1)*100)+'% speed',bx,by-14,34,'#ffb21a','left',900);x.fillStyle='#ffb21a';x.beginPath();x.roundRect(bx,by,bw*Math.max(.02,G.turbo/TURBO_S),bh,14);x.fill()}
     else{const c=G.charge,left=Math.max(0,Math.round(G.gate.d-G.d));
       txt('⚡ TURBO GATE in '+left+' m',bx,by-14,32,'#ffe14a','left',900);
-      txt(c>=1?'TURBO READY! Hold on!':c>=.75?'Almost there!':c>=.5?'Halfway. Keep pushing!':c>=.25?'Nice, keep going!':'SPEED UP to charge the turbo!',bx+bw,by-14,32,c>=1?'#35b37e':'#fff','right',900);
+      txt(c>=1?"TURBO READY! Don't ease off!":c>=.75?'Almost there!':c>=.5?'Halfway. Keep pushing!':c>=.25?'Nice, keep going!':'SPEED UP to charge the turbo!',bx+bw,by-14,32,c>=1?'#35b37e':'#fff','right',900);
       x.fillStyle=c>=1?'#35b37e':c>=.5?'#ffb21a':'#ffe14a';x.beginPath();x.roundRect(bx,by,bw*Math.max(.02,c),bh,14);x.fill();
       txt(Math.round(c*100)+'%',bx+bw/2,by+33,28,'#111','center',900)}
     return}
@@ -769,7 +777,8 @@ function rideFrom(S,early){
   const known=S.resT>S.move*.5&&S.resT>5;let confirmed='unknown',pct=null;
   if(known){confirmed='none';ORDER.forEach(k=>{if(S.ok[k]/S.resT>=NEED)confirmed=k});pct=S.ok[S.diff]/S.resT}
   const ci=ORDER.indexOf(confirmed),si=ORDER.indexOf(S.diff),verified=known&&ci>=si,credit=!known?'unknown':ci<0?'none':ORDER[Math.min(ci,si)];
-  return{id:'d'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),t:S.when||Date.now(),rider:S.rider,map:S.map,diff:S.diff,confirmed,verified,credit,pct,dist:S.real!=null?S.real:Math.min(S.d,S.goal),gates:S.hits||0,gatesTot:(S.gates||[]).filter(g=>g.st).length,sm:S.sm||0,streak:S.bestLvl||0,time:S.t,place:early?null:S.finished+1,of:S.of,dnf:early,
+  const laps=Math.max(1,Math.round(S.goal/LAP)),bt=early||S.demo?null:bestTime(S.rider,S.map,laps,S.diff);
+  return{id:'d'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),t:S.when||Date.now(),rider:S.rider,map:S.map,diff:S.diff,confirmed,verified,credit,pct,laps,best:bt,pbB:bt==null?0:S.t<=bt-1?.15:S.t<=bt*1.05?.05:0,dist:S.real!=null?S.real:Math.min(S.d,S.goal),gates:S.hits||0,gatesTot:(S.gates||[]).filter(g=>g.st).length,sm:S.sm||0,streak:S.bestLvl||0,time:S.t,place:early?null:S.finished+1,of:S.of,dnf:early,
     avgV:S.move?S.sumV/S.move:0,maxV:S.maxV,avgCad:S.move?S.sumCad/S.move:0,avgPow:S.nPow?S.sumPow/S.nPow:null,avgRes:S.resT?S.sumRes/S.resT:null,kcal:S.nPow?Math.round(S.kj):null,demo:!!S.demo,samples:S.samples};
 }
 function drawResult(x){
@@ -777,6 +786,10 @@ function drawResult(x){
   $('rPlace').textContent=x.dnf?'Ride ended early':ord(x.place)+' place';
   const who=store.riders.find(r=>r.id===x.rider),m=MULT[x.credit]||1,bn=bonusOf(x);
   $('rPts').textContent=x.demo?'':pts(x)+' points  =  '+(x.dist/1609.34).toFixed(2)+' real mi × 10 × '+m+(bn?'  + '+Math.round(bn*100)+'% bonus':'')+(Math.round((x.sm||0)/1609.34*10*m*(1+bn))>0?'  + streak '+Math.round(x.sm/1609.34*10*m*(1+bn)):'')+(x.gates?'  + gates '+Math.round(x.gates*GATE_PTS*m):'');
+  const chips=[];if(!x.demo){if(!x.dnf)chips.push(['Finished','+10%']);if(PLACE[x.place])chips.push([ord(x.place)+' place','+'+PLACE[x.place]*100+'%']);
+    if(x.pbB===.15)chips.push(['New best time! (was '+fTime(x.best)+')','+15%']);else if(x.pbB===.05)chips.push(['Close to your best '+fTime(x.best),'+5%']);else if(!x.dnf&&x.best==null)chips.push(['Benchmark set: '+fTime(x.time),'beat it next time']);else if(!x.dnf)chips.push(['Best is '+fTime(x.best),'no bonus']);
+    if(odOf(x))chips.push(['Overdrive: knob '+Math.round(x.avgRes-DIFF[x.diff].knob)+' above target','+'+odOf(x)*100+'%'])}
+  $('rBon').innerHTML=chips.map(c=>'<span class="tag" style="background:var(--panel2);font-size:13px;padding:4px 10px">'+esc(c[0])+' <b style="color:var(--accent)">'+esc(c[1])+'</b></span>').join('');
   $('rSub').textContent=(who?who.name:'Rider')+' · '+MAPS[x.map].name+' · '+D.name+(x.dnf?'':' · '+(x.of-1)+' rivals');
   let badge,why;
   if(x.demo){badge=['#56617a','Demo ride'];why='Demo rides are saved in the log but never count on the leaderboard.'}
