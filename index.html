@@ -136,7 +136,13 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
 
 /* ---------- game rules ---------- */
-const CLIMB=10, TOL=2, NEED=0.85;            // +10 knob on climbs, 2 levels of slack, 85% of ride on target
+const CLIMB=20, TOL=2, NEED=0.85;
+// the steeper the hill, the higher the knob: +5 from 1%, +10 from 3%, +15 from 5%, +20 from 7%
+const addOf=g=>g<.01?0:Math.min(CLIMB,5*Math.max(1,Math.round(g*50)));
+function hills(T){const N=T.N,w=8,a=new Uint8Array(N),open=T.L&&!T.loop;
+  for(let i=0;i<N;i++){let s=0;for(let k=-w;k<=w;k++){const j=open?Math.max(0,Math.min(N-1,i+k)):((i+k)%N+N)%N;s+=T.grade[j]}a[i]=addOf(s/(2*w+1))}
+  let i=0;while(i<N){let j=i;while(j<N&&a[j]===a[i])j++;if(j-i<16&&i>0)for(let q=i;q<j;q++)a[q]=a[i-1];i=j}
+  T.add=a;for(let q=0;q<N;q++)T.climb[q]=a[q]>0}            // +10 knob on climbs, 2 levels of slack, 85% of ride on target
 const DIFF={
   easy:  {name:'Easy',     knob:20,v:[22.5,27.5],color:'#35b37e'},
   normal:{name:'Normal',   knob:35,v:[27.5,32],color:'#4a90e2'},
@@ -144,10 +150,10 @@ const DIFF={
   legend:{name:'Legendary',knob:65,v:[35.5,40],color:'#a56bf5'}};
 const ORDER=['easy','normal','hard','legend'];
 const MAPS={
-  neon:  {name:'Neon Overdrive',     tag:'Cybercity circuit · short ramps', seed:71,wob:.12,base:4, el:[[3,3,.5]],            sky:['#05030f','#3a1466'],fog:'#2a0f4d',fogD:[110,800],ground:'#1c1936',far:'#141228',verge:'#262248',rough:[.3,.3],drop:0,road:'#0b0d18',edge:'#00e5ff',dash:'#ff2bd6',glow:true,stars:true,light:[1.7,'#c9b6ff',1.4],props:[],deco:'neon'},
-  desert:{name:'Ember Canyon',       tag:'Red rock · one long climb',       seed:37,wob:.14,base:18,el:[[14,1,.2],[3,3,1.3]], sky:['#3a2f86','#ffb060'],fog:'#f2b47c',ground:'#c9773f',far:'#a8502a',verge:'#dba060',rough:[8,9],drop:0,light:[1.4,'#ffcf99',2.4],props:[['bush',200,{c:'#b9a23a'}],['rock',260,{c:'#b5532a'}],['pine',70,{c:'#5f7a3a'}]],deco:'ember'},
+  neon:  {name:'Neon Overdrive',     tag:'20-mile city loop · tunnels, skybridges', route:'neon', seed:71,wob:.12,base:4, el:[[3,3,.5]],            sky:['#05030f','#3a1466'],fog:'#2a0f4d',fogD:[400,3400],ground:'#1c1936',far:'#141228',verge:'#262248',rough:[.3,.3],drop:0,road:'#0b0d18',edge:'#00e5ff',dash:'#ff2bd6',glow:true,stars:true,light:[1.7,'#c9b6ff',1.4],props:[],deco:'neon'},
+  desert:{name:'Ember Canyon',       tag:'20-mile loop · arches, towns, tunnels', route:'desert',fogD:[200,1500], seed:37,wob:.14,base:18,el:[[14,1,.2],[3,3,1.3]], sky:['#3a2f86','#ffb060'],fog:'#f2b47c',ground:'#c9773f',far:'#a8502a',verge:'#dba060',rough:[8,9],drop:0,light:[1.4,'#ffcf99',2.4],props:[['bush',200,{c:'#b9a23a'}],['rock',260,{c:'#b5532a'}],['pine',70,{c:'#5f7a3a'}]],deco:'ember'},
   forest:{name:'Emerald Wilds',      tag:'Ancient forest · rolling hills',  seed:23,wob:.16,base:12,el:[[6,2,1.1],[2,4,.3]],  sky:['#3f8fd8','#d8f0d8'],fog:'#cfe8d2',fogD:[110,820],ground:'#3f8a3c',far:'#2f6a32',verge:'#6a9a4a',rough:[3.2,3.2],drop:0,props:[['broad',420],['pine',180],['bush',150,{c:'#9a5bd6'}],['column',36],['rock',50]],deco:'emerald'},
-  alpine:{name:'Frozen Summit',      tag:'20-mile climb · towns, ice caves, summit', route:true,fogD:[180,1300], seed:51,wob:.15,base:30,el:[[22,1,2.2],[6,3,.6]], sky:['#3350a6','#ffb6b4'],fog:'#d9c2d8',ground:'#cfc8e4',far:'#9aa7b6',verge:'#dfe7ee',rough:[6,7],drop:0,peak:150,peakCol:'#ffffff',light:[1.7,'#ffe0cc',2.3],part:{c:'#ffffff',s:.07,vy:-3.2,n:420},props:[['snowpine',440],['rock',120,{c:'#8f9aa6'}]],deco:'frozen'},
+  alpine:{name:'Frozen Summit',      tag:'20-mile climb · towns, ice caves, summit', route:'alpine',fogD:[180,1300], seed:51,wob:.15,base:30,el:[[22,1,2.2],[6,3,.6]], sky:['#3350a6','#ffb6b4'],fog:'#d9c2d8',ground:'#cfc8e4',far:'#9aa7b6',verge:'#dfe7ee',rough:[6,7],drop:0,peak:150,peakCol:'#ffffff',light:[1.7,'#ffe0cc',2.3],part:{c:'#ffffff',s:.07,vy:-3.2,n:420},props:[['snowpine',440],['rock',120,{c:'#8f9aa6'}]],deco:'frozen'},
   coast: {name:'Azure Coast',        tag:'Mediterranean ride · mostly flat',seed:11,wob:.10,base:9, el:[[4,2,.4]],            sky:['#2b86e8','#c9ecff'],fog:'#c4e6fb',ground:'#7dbb5c',far:'#6aa852',verge:'#d8c690',rough:[6,.3],drop:-4,sea:'#1f9fd8',peak:55,props:[['palm',120,{side:'in'}],['cypress',150,{side:'in'}],['bush',170,{c:'#e0409a',max:40}],['rock',40,{c:'#cbbf9f'}]],deco:'azure'},
   ruins: {name:'The Forgotten World',tag:'Reclaimed city · rolling',        seed:83,wob:.15,base:10,el:[[5,2,2.0],[2,5,.7]],  sky:['#6f8fa8','#dfe8d8'],fog:'#c9d6c4',fogD:[90,720],ground:'#5f8a4a',far:'#4f7340',verge:'#7f8f6a',rough:[3,3],drop:0,road:'#4a4d4c',props:[['broad',300],['bush',160,{c:'#5a9a48'}],['rock',200,{c:'#8a8f86'}],['pine',80]],deco:'ruins'},
   inferno:{name:'Inferno Island',    tag:'Volcanic ascent · hardest climb', seed:97,wob:.13,base:26,el:[[18,1,1.0],[5,3,.2]], sky:['#1a0b1f','#ff6a2a'],fog:'#5a2318',fogD:[120,900],ground:'#3d2f33',far:'#4a3636',verge:'#4a3d42',sand:'#1e181c',rough:[5,2],drop:-3,sea:'#1b1420',peak:190,peakCol:'#ff6a1a',road:'#262226',light:[1.7,'#ffb98a',2.2],part:{c:'#ffb040',s:.06,vy:2.4,n:300},props:[['palm',170,{c:'#27402b'}],['rock',300,{c:'#1c1719'}]],deco:'inferno'},
@@ -165,7 +171,13 @@ const odOf=x=>{if(x.avgRes==null||!x.verified||!DIFF[x.diff])return 0;const d=x.
 const pts=x=>{if(x.demo)return 0;const m=MULT[x.credit]||1;return Math.round((x.dist+(x.sm||0))/1609.34*10*m*(1+bonusOf(x))+(x.gates||0)*GATE_PTS*m)};
 const ROUTE={L:32400,CH:400,base:'frozen/',on:false,ahead:3};
 const rxc=y=>30*Math.sin(y/110)+12*Math.sin(y/45+1.3)+80*Math.sin(y/300+.7)+150*Math.sin(y/1900+2),rzc=y=>.03*y+6*Math.sin(y/170);
-const elevU=(m,u)=>m.route?rzc(u*ROUTE.L):m.base+m.el.reduce((s,[a,f,p])=>s+a*Math.sin(2*Math.PI*f*u+p),0);
+const RW=2*Math.PI/32000,RB=32000/(2*Math.PI);
+const RDEF={alpine:{base:'frozen/',L:32400,xc:rxc,zc:rzc},
+  desert:{base:'ember/',L:32000,loop:true,xc:y=>30*Math.sin(RW*54*y+1)+14*Math.sin(RW*126*y+.4)+80*Math.sin(RW*16*y+2.1)+150*Math.sin(RW*3*y+.3),zc:y=>250*(1-Math.cos(RW*y))+5*Math.sin(RW*20*y)},
+  neon:{base:'neon/',L:32000,loop:true,path:true,far:true,xc:y=>14*Math.sin(RW*50*y+2)+3*Math.sin(RW*118*y+1),zc:y=>22*(1-Math.cos(RW*y))+16*Math.sin(RW*5*y)+8*Math.sin(RW*11*y+1)}};
+function loadPath(D){if(D.P||D.PL)return;D.PL=true;fetch(D.base+'path.json').then(r=>r.json()).then(j=>{D.P=j.p;D.PL=false}).catch(()=>{D.PL=false})}
+loadPath(RDEF.neon);
+const elevU=(m,u)=>m.route?RDEF[m.route].zc(u*RDEF[m.route].L):m.base+m.el.reduce((s,[a,f,p])=>s+a*Math.sin(2*Math.PI*f*u+p),0);
 
 /* ---------- storage (falls back to memory if the browser refuses) ---------- */
 const KEY='breakaway.v1',LIVE='breakaway.live';
@@ -295,10 +307,10 @@ function drawSetup(){
   const df=$('diffs');df.innerHTML='';
   ORDER.forEach(id=>{const d=DIFF[id],b=document.createElement('button');b.className='diff'+(store.set.diff===id?' sel':'');b.style.borderLeftColor=d.color;
     const rv=rivalRange(id,store.set.rider),mine=rv!==d.v;
-    b.innerHTML='<b>'+d.name+'</b><small>Knob '+d.knob+'+ · climbs '+(d.knob+CLIMB)+'+</small><small>Rivals '+fSpd(rv[0])+'–'+fSpd(rv[1])+' '+uSpd()+(mine?' · matched to you':'')+'</small><small><b style="display:inline;font-size:13px;color:var(--accent)">'+MULT[id]*10+' points per mile</b></small>';b.onclick=()=>{store.set.diff=id;save();drawSetup()};df.appendChild(b)});
+    b.innerHTML='<b>'+d.name+'</b><small>Knob '+d.knob+'+ · hills up to '+(d.knob+CLIMB)+'</small><small>Rivals '+fSpd(rv[0])+'–'+fSpd(rv[1])+' '+uSpd()+(mine?' · matched to you':'')+'</small><small><b style="display:inline;font-size:13px;color:var(--accent)">'+MULT[id]*10+' points per mile</b></small>';b.onclick=()=>{store.set.diff=id;save();drawSetup()};df.appendChild(b)});
   const ds=$('dists');ds.innerHTML='';
   const RT=MAPS[store.set.map].route,opts=RT?[1,5,10,20]:[1,2,3,5];if(!opts.includes(store.set.laps)){store.set.laps=opts[1];save()}
-  opts.forEach(n=>{const b=document.createElement('button');b.className=store.set.laps===n?'sel':'';b.textContent=RT?fDist(n*LAP)+' '+uDist()+(n===20?' · to the summit':''):n+(n>1?' laps · ':' lap · ')+fDist(n*LAP)+' '+uDist();b.onclick=()=>{store.set.laps=n;save();drawSetup()};ds.appendChild(b)});
+  opts.forEach(n=>{const b=document.createElement('button');b.className=store.set.laps===n?'sel':'';b.textContent=RT?fDist(n*LAP)+' '+uDist()+(n===20?(RT==='alpine'?' · to the summit':' · full loop'):''):n+(n>1?' laps · ':' lap · ')+fDist(n*LAP)+' '+uDist();b.onclick=()=>{store.set.laps=n;save();drawSetup()};ds.appendChild(b)});
 }
 function drawGo(){drawSetup();const r=store.riders.find(r=>r.id===store.set.rider),ok=r&&(bike.on||bike.demo);$('goBtn').disabled=!ok;
   $('goHint').textContent=!r?'Pick or add a rider first.':!(bike.on||bike.demo)?'Connect the bike, or turn on demo mode to try it.':bike.demo?'Demo rides are not added to the leaderboard.':''}
@@ -355,9 +367,14 @@ function grid(N,M,fn){
 const OFF=[-110,-60,-22,-6,6,22,60,160,420];   // metres from road centre; negative = inside the loop
 /* ---------- Frozen Summit: 20-mile route, streamed in 400 m pieces exported from Blender ---------- */
 function buildRoute(m){
-  const ds=2.5,N=Math.round(ROUTE.L/ds),F=()=>new Float32Array(N),T={N,L:ROUTE.L,px:F(),py:F(),pz:F(),tx:F(),tz:F(),sx:F(),sz:F(),grade:F(),climb:[],cx:0,cz:0,capY:0,y0:.12,heightAt:()=>0};
-  for(let i=0;i<N;i++){const y=i*ds,dx=rxc(y+1)-rxc(y-1),l=Math.hypot(dx,2);T.px[i]=rxc(y);T.py[i]=rzc(y);T.pz[i]=-y;T.tx[i]=dx/l;T.tz[i]=-2/l;T.sx[i]=T.tz[i];T.sz[i]=-T.tx[i];T.grade[i]=(rzc(y+1)-rzc(y-1))/l;T.climb[i]=T.grade[i]>.045}
-  return T;
+  const D=RDEF[m.route],ds=2.5,N=Math.round(D.L/ds),F=()=>new Float32Array(N),T={N,L:D.L,px:F(),py:F(),pz:F(),tx:F(),tz:F(),sx:F(),sz:F(),grade:F(),climb:[],cx:0,cz:0,capY:0,y0:.12,heightAt:()=>0};
+  for(let i=0;i<N;i++){const y=i*ds,x=D.xc(y),dx=D.xc(y+1)-D.xc(y-1),l=Math.hypot(dx,2),tl=dx/l,tf=2/l,th=D.loop?y/RB:0,c=Math.cos(th),s=Math.sin(th),r=D.loop?RB+x:x;
+    T.px[i]=D.loop?r*c:x;T.pz[i]=D.loop?-r*s:-y;T.py[i]=D.zc(y);T.tx[i]=tl*c-tf*s;T.tz[i]=-(tl*s+tf*c);
+    if(D.path){const P=D.P,M=P.length/2,u=y/5,a=Math.floor(u)%M,b=(a+1)%M,f=u-Math.floor(u),a0=(a+M-1)%M,b1=(b+1)%M,cx=lerp(P[a*2],P[b*2],f)/10,cy=lerp(P[a*2+1],P[b*2+1],f)/10;
+      let ux=lerp(P[b*2]-P[a0*2],P[b1*2]-P[a*2],f),uy=lerp(P[b*2+1]-P[a0*2+1],P[b1*2+1]-P[a*2+1],f);const ul=Math.hypot(ux,uy);ux/=ul;uy/=ul;T.px[i]=cx;T.pz[i]=-cy}
+    T.sx[i]=T.tz[i];T.sz[i]=-T.tx[i];T.grade[i]=(D.zc(y+1)-D.zc(y-1))/l;T.climb[i]=false}
+  if(D.path)for(let i=0;i<N;i++){const a=(i+N-1)%N,b=(i+1)%N,dx=T.px[b]-T.px[a],dz=T.pz[b]-T.pz[a],l=Math.hypot(dx,dz);T.tx[i]=dx/l;T.tz[i]=dz/l;T.sx[i]=T.tz[i];T.sz[i]=-T.tx[i]}
+  T.loop=!!D.loop;hills(T);return T;
 }
 function routeView(T,SP){const n=640,py=new Float32Array(n),climb=[];for(let i=0;i<n;i++){const k=Math.min(T.N-1,Math.floor(i/n*SP/T.L*T.N));py[i]=T.py[k];climb[i]=T.climb[k]}return{N:n,py,climb,sp:SP}}
 async function routeLoaders(){
@@ -377,31 +394,32 @@ function routeMat(m){
   else n=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():'#fff',vertexColors:!!m.vertexColors,side:THREE.DoubleSide});
   return R.mats[k]=n;
 }
-function routeStart(world){
-  const R=ROUTE;R.on=true;R.world=world;R.k=-1;R.live=new Map();R.mats={};R.fpsT=0;R.slow=0;
+function routeStart(world,m){
+  const R=ROUTE,D=RDEF[m.route];if(R.base!==D.base)R.fp=null;R.base=D.base;R.L=D.L;R.loop=!!D.loop;R.far=!!D.far;R.warned=false;R.on=true;R.world=world;R.k=-1;R.live=new Map();R.mats={};R.fpsT=0;R.slow=0;
   if(!R.ftex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);R.ftex=new THREE.CanvasTexture(c)}
   R.fl=[];for(let i=0;i<6;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:R.ftex,fog:false,depthWrite:false,transparent:true}));s.scale.set(2.2,2.2,1);s.visible=false;s.t=0;world.add(s);R.fl.push(s)}
-  if(!R.ready)routeLoaders().then(()=>{R.ready=true}).catch(e=>{console.warn(e);toast('Frozen Summit scenery could not load. Check the internet connection.')});
-  if(!R.fp)fetch(R.base+'flashes.json').then(r=>r.json()).then(p=>{R.fp=p}).catch(()=>{});
+  if(!R.ready)routeLoaders().then(()=>{R.ready=true}).catch(e=>{console.warn(e);toast('The scenery could not load. Check the internet connection.')});
+  if(!R.fp){const bs=R.base,lp=R.loop;fetch(bs+'flashes.json').then(r=>r.json()).then(p=>{if(R.base!==bs)return;p.forEach(q=>{if(q.length<4)q[3]=lp?((Math.atan2(-q[2],q[0])+2*Math.PI)%(2*Math.PI))*RB:-q[2]});R.fp=p}).catch(()=>{})}
 }
 function routeTick(d,dt){
   const R=ROUTE;if(!R.on||W.world!==R.world)return;
   const dd=((d%R.L)+R.L)%R.L,k=Math.floor(dd/R.CH),p2=n=>String(n).padStart(2,'0');
   if(R.ready&&k!==R.k){R.k=k;
-    const want=new Set(),zz=q=>Math.min(9,Math.floor(q/8));
-    for(let q=k;q<=Math.min(80,k+R.ahead);q++){const z=zz(q);want.add('z'+p2(z+1)+'_c'+(q-z*8));want.add('bg'+p2(z+1))}
+    const want=new Set(),zs=new Set(),zz=q=>Math.min(9,Math.floor(q/8));
+    for(let q0=k;q0<=k+R.ahead;q0++){if(!R.loop&&q0>80)break;const q=R.loop?q0%80:q0,z=zz(q);want.add('z'+p2(z+1)+'_c'+(q-z*8));zs.add(z);if(!R.far)want.add('bg'+p2(z+1))}
+    if(R.far){want.add('far00');for(let z=0;z<10;z++)if(!zs.has(z))want.add('far'+p2(z+1))}
     R.live.forEach((e,n)=>{if(want.has(n))return;e.dead=true;if(e.obj){R.world.remove(e.obj);e.obj.traverse(o=>{if(o.geometry)o.geometry.dispose()})}R.live.delete(n)});
     const load=(n,e)=>R.gl.load(R.base+n+'.glb',g=>{const sc=g.scene;sc.traverse(o=>{if(o.isMesh){o.material=routeMat(o.material);o.matrixAutoUpdate=false;o.updateMatrix()}});
         if(e.dead||W.world!==R.world){sc.traverse(o=>{if(o.geometry)o.geometry.dispose()});return}e.obj=sc;R.world.add(sc)},undefined,err=>{console.warn('route piece failed',n,err);
         // never hammer the server: at most 2 slow retries per piece, then leave it out
-        e.fail=(e.fail||0)+1;if(!R.warned){R.warned=true;toast('Some Frozen Summit scenery is missing. Check that the "frozen" folder was uploaded.')}
+        e.fail=(e.fail||0)+1;if(!R.warned){R.warned=true;toast('Some scenery is missing. Check that the "'+R.base.replace('/','')+'" folder was uploaded.')}
         if(e.fail<3)setTimeout(()=>{if(!e.dead&&W.world===R.world)load(n,e)},15000*e.fail)});
     want.forEach(n=>{if(R.live.has(n))return;const e={};R.live.set(n,e);load(n,e)})}
   // ease off on slow devices: fewer pieces ahead, closer fog
   if(G.state==='race'&&!G.paused&&R.ahead>2){R.fpsT+=dt;if(dt>1/22)R.slow+=dt;if(R.fpsT>12){if(R.slow>R.fpsT*.5){R.ahead=2;R.k=-1;if(W.scene.fog)W.scene.fog.far=950}R.fpsT=0;R.slow=0}}
   // camera flashes from the photographers near the rider
   if(R.fl){R.fl.forEach(s=>{if(s.t>0){s.t-=dt;if(s.t<=0)s.visible=false}});
-    if(R.fp&&Math.random()<dt*8){const c=R.fp.filter(p=>{const a=-p[2]-dd;return a>5&&a<90});if(c.length){const p=c[Math.floor(Math.random()*c.length)],s=R.fl.find(s=>s.t<=0);if(s){s.position.set(p[0],p[1],p[2]);s.visible=true;s.t=.08}}}}
+    if(R.fp&&Math.random()<dt*8){const c=R.fp.filter(p=>{const a=p[3]-dd;return a>5&&a<90});if(c.length){const p=c[Math.floor(Math.random()*c.length)],s=R.fl.find(s=>s.t<=0);if(s){s.position.set(p[0],p[1],p[2]);s.visible=true;s.t=.08}}}}
 }
 function buildTrack(m){
   if(m.route)return buildRoute(m);
@@ -427,7 +445,7 @@ function buildTrack(m){
     const nz=.55+.3*Math.sin(P*3*u+j*1.7+s1)+.25*Math.sin(P*7*u+j*2.9+s2);
     let h=T.py[i]*kk+m.rough[o<0?0:1]*w*nz+(o>22?m.drop*(a-22)/40:0);
     if(a<=6)h=T.py[i]-.06;T.H[i*OFF.length+j]=Math.max(h,-14)}
-  T.cx=cx;T.cz=cz;
+  hills(T);T.cx=cx;T.cz=cz;
   T.heightAt=(i,o)=>{let j=0;while(j<OFF.length-2&&o>OFF[j+1])j++;const f=Math.min(1,Math.max(0,(o-OFF[j])/(OFF[j+1]-OFF[j])));return lerp(T.H[i*OFF.length+j],T.H[i*OFF.length+j+1],f)};
   return T;
 }
@@ -596,11 +614,24 @@ function buildWorld(id){
   if(m.sea){const s=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:m.sea}));s.position.set(T.cx,0,T.cz);world.add(s)}
   if(!m.float&&!m.route)addProps(T,m,C);
   if(!m.route&&DECO[m.deco])DECO[m.deco](C);
+  if(!m.route)addTunnels(C);
   W.part=null;
   if(m.part){const n=m.part.n,pp=new Float32Array(n*3),pr=rnd(m.seed+9);for(let k=0;k<n;k++){pp[k*3]=(pr()-.5)*44;pp[k*3+1]=(pr()-.5)*24;pp[k*3+2]=(pr()-.5)*44}
     const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
     const ps=new THREE.Points(pg,new THREE.PointsMaterial({color:m.part.c,size:m.part.s,transparent:true,opacity:.9,fog:false,depthWrite:false}));ps.frustumCulled=false;world.add(ps);W.part={ps,vy:m.part.vy,x:null}}
-  if(m.route)routeStart(world);else ROUTE.on=false;
+  if(m.route)routeStart(world,m);else ROUTE.on=false;
+}
+function addTunnels(C){
+  const T=C.T,m=C.m,N=T.N;
+  [[Math.floor(N*.22),56],[Math.floor(N*.62),72]].forEach(([i0,len])=>{
+    if(m.glow){const a=C.bas(m.edge||'#00e5ff',{fog:false}),b=C.bas(m.dash||'#ff2bd6',{fog:false});for(let k=0;k<len;k+=3)C.arch(i0+k,5.4,.12,k%6?a:b);return}
+    const R=5.6,S=10,pos=[],idx=[];
+    for(let k=0;k<=len;k++){const i=(i0+k)%N;for(let j=0;j<=S;j++){const an=Math.PI*j/S,o=Math.cos(an)*R;pos.push(T.px[i]+T.sx[i]*o,T.py[i]-.3+Math.sin(an)*R*1.05,T.pz[i]+T.sz[i]*o)}}
+    for(let k=0;k<len;k++)for(let j=0;j<S;j++){const a=k*(S+1)+j,b=a+S+1;idx.push(a,b,a+1,b,b+1,a+1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+    C.world.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:new THREE.Color(m.far).multiplyScalar(.55),side:THREE.DoubleSide,flatShading:true})));
+    const pm=C.lam(new THREE.Color(m.far).multiplyScalar(.8));[i0,i0+len].forEach(i=>C.arch(i,6.2,.9,pm,{rs:5,seg:12}));
+    const lamp=[];for(let k=4;k<len;k+=8)[-1,1].forEach(s=>lamp.push({p:C.at(i0+k,s*4.9,2.6),ry:C.yaw(i0+k),sx:.18,sy:.35,sz:.5}));C.inst(C.BOX,C.bas('#ffcf70'),lamp)});
 }
 function moveParticles(dt){
   const P=W.part;if(!P)return;const rp=W.rig.position,a=P.ps.geometry.attributes.position,v=a.array;
@@ -692,6 +723,7 @@ $('resumeEnd').onclick=()=>{const R=readLive();clearLive();if(!R)return drawResu
   store.rides.push(x);save();drawResume();drawResult(x);show('result');sync()};
 function startRace(R){
   if(!THREE){toast('The 3D engine did not load. Reload the page.');return}
+  {const rd=RDEF[MAPS[store.set.map].route];if(rd&&rd.path&&!rd.P){loadPath(rd);toast('Still loading this map. Try again in a moment.');return}}
   initGL();show('race');W.size();
   const me=store.riders.find(r=>r.id===store.set.rider),D=DIFF[store.set.diff],RV=rivalRange(store.set.diff,me.id);
   buildWorld(store.set.map);
@@ -727,7 +759,7 @@ function pop(text,sub,fill){
   x.textAlign='center';x.textBaseline='middle';x.font='italic 900 92px "Arial Black",Impact,system-ui,sans-serif';x.lineWidth=14;x.strokeStyle='#111';x.strokeText(text,0,-18,400);x.fillStyle='#fff';x.fillText(text,0,-18,400);
   if(sub){x.font='800 30px system-ui,sans-serif';x.fillStyle='#111';x.fillText(sub,0,58,360)}
   x.restore();G.popT=2.6;c.style.display='block';if(W.popTex){W.popTex.needsUpdate=true}}
-function knobTarget(d){return G.D.knob+(W.T.climb[idxAt(d)]?CLIMB:0)}
+function knobTarget(d){return G.D.knob+(W.T.add[idxAt(d)]||0)}
 function frame(){
   const now=performance.now(),dt=Math.min(.1,(now-G.last)/1000);G.last=now;const T=W.T,B=readBike();G.B=B;
   G.v+=(B.v-G.v)*Math.min(1,dt*2.2);if(G.v<.3&&B.v===0)G.v=0;
@@ -753,7 +785,7 @@ function frame(){
       else if(G.d>=gt.d-ZONE){if(!G.zone){G.zone=true;G.base=Math.max(12,G.avg);G.charge=0}
         const up=G.v/G.base-1;G.charge=Math.max(0,Math.min(1,G.charge+(up>=.05?Math.min(1.2,up/GATE_NEED)/GATE_FILL:-.08)*dt));G.gate=gt}}
     if(G.v>3){G.move+=dt;G.sumV+=G.v*dt;G.sumCad+=B.cad*dt;if(B.power!=null){G.sumPow+=B.power*dt;G.nPow+=dt;G.kj+=B.power*dt/1000}
-      if(B.res!=null){G.resT+=dt;G.sumRes+=B.res*dt;const cl=T.climb[idxAt(G.d)]?CLIMB:0;ORDER.forEach(k=>{if(B.res>=DIFF[k].knob+cl-TOL)G.ok[k]+=dt})}}
+      if(B.res!=null){G.resT+=dt;G.sumRes+=B.res*dt;const cl=T.add[idxAt(G.d)]||0;ORDER.forEach(k=>{if(B.res>=DIFF[k].knob+cl-TOL)G.ok[k]+=dt})}}
     G.maxV=Math.max(G.maxV,G.v);
     if(G.t>=G.nextS){G.samples.push([Math.round(G.t),+G.v.toFixed(1),Math.round(B.cad),B.power,B.res==null?null:Math.round(B.res),target]);G.nextS+=5}
     G.ai.forEach(a=>{const g=T.grade[idxAt(a.d)],tf=(T.climb[idxAt(a.d)]?(a.climber?1.03:.9):g<-.018?1.06:1)*(G.goal-a.d<200?1.08:1);
@@ -786,8 +818,8 @@ function drawHUD(vGame){
   txt(fSpd(vGame),40,138,124,'#fff','left',900);txt(uSpd(),44,176,28,'#93a0b8');
   [['RPM',Math.round(B.cad)],['WATTS',B.power==null?'–':Math.round(B.power)],['HEART',B.hr||'–']].forEach(([l,v],i)=>{txt(String(v),360+i*105,110,50,'#fff','left',800);txt(l,362+i*105,145,20,'#93a0b8')});
   // knob gauge
-  const kx=700,kw=330,ok=B.res!=null&&B.res>=G.target-TOL,climb=T.climb[idxAt(G.d)];
-  txt('KNOB',kx,56,24,'#93a0b8');if(climb)txt('CLIMB +'+CLIMB,kx+kw,56,24,'#ffb020','right',800);
+  const kx=700,kw=330,ok=B.res!=null&&B.res>=G.target-TOL,climb=T.add[idxAt(G.d)]||0;
+  txt('KNOB',kx,56,24,'#93a0b8');if(climb)txt('HILL '+Math.round(T.grade[idxAt(G.d)]*100)+'% · +'+climb,kx+kw,56,24,'#ffb020','right',800);
   x.fillStyle='#2c3850';x.beginPath();x.roundRect(kx,74,kw,36,10);x.fill();
   if(B.res!=null){x.fillStyle=ok?'#35b37e':'#ef5b5b';x.beginPath();x.roundRect(kx,74,kw*Math.min(100,B.res)/100,36,10);x.fill();txt(String(Math.round(B.res)),kx+10,102,26,'#fff','left',800)}
   const tx=kx+kw*G.target/100;x.fillStyle='#ffcf3f';x.fillRect(tx-3,64,6,56);
@@ -795,7 +827,7 @@ function drawHUD(vGame){
   else if(B.res==null)txt('Keep knob at '+G.target+'+',kx,160,30,'#ffcf3f','left',800);
   else if(ok)txt('✓ On target ('+G.target+'+)',kx,160,30,'#35b37e','left',800);
   else{txt('▲ TURN UP TO '+G.target,kx,160,34,'#ef5b5b','left',900);txt('Speed cut '+Math.round((1-G.pen)*100)+'% until you do',kx,192,22,'#93a0b8')}
-  if(G.state==='race'&&!climb&&T.climb[idxAt(G.d+70)])txt('Climb ahead: knob '+(G.D.knob+CLIMB),kx,192,24,'#ffb020','left',800);
+  const nx=T.add[idxAt(G.d+70)]||0;if(G.state==='race'&&nx!==climb&&(ok||B.res==null))txt((nx>climb?'Steeper ahead':'Easing ahead')+': knob '+(G.D.knob+nx),kx,192,24,'#ffb020','left',800);
   // position
   txt(ord(G.place),1040,108,74,'#fff','left',900);txt('of '+(G.ai.length+1),1044,142,24,'#93a0b8');
   txt(fTime(G.t),1360,84,48,'#fff','right',800);
@@ -821,7 +853,7 @@ function drawHUD(vGame){
   const lapN=Math.floor(G.d/SP);G.gates.forEach(g=>{if(!g.st&&Math.floor(g.d/SP)===lapN){const u=(g.d%SP)/SP;txt('⚡',sx+sw*u,yy(V.py[Math.floor(u*V.N)%V.N])-4,30,'#ffe14a','center',900)}});
   G.ai.forEach(a=>mark(a.d,a.color));mark(G.d,G.me.color,true);
   if(G.lvl>0)txt('STREAK ×'+(1+G.lvl).toFixed(1),sx+sw*.78,sy-8,22,'#ffb020','center',900);
-  txt((T.L?'Mile ':'Lap ')+Math.min(store.set.laps,Math.floor(G.d/LAP)+1)+' of '+store.set.laps,sx+150,sy-8,22,'#93a0b8');txt(fDist(Math.min(G.d,G.goal))+' / '+fDist(G.goal)+' '+uDist(),sx+sw/2,sy-8,24,'#fff','center',800);txt('amber = climb',sx+sw,sy-8,20,'#ffb020','right');
+  txt((T.L?'Mile ':'Lap ')+Math.min(store.set.laps,Math.floor(G.d/LAP)+1)+' of '+store.set.laps,sx+150,sy-8,22,'#93a0b8');txt(fDist(Math.min(G.d,G.goal))+' / '+fDist(G.goal)+' '+uDist(),sx+sw/2,sy-8,24,'#fff','center',800);txt('amber = hill',sx+sw,sy-8,20,'#ffb020','right');
 }
 
 function finish(early){
