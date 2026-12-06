@@ -146,40 +146,95 @@ h1,h2,h3{margin:0}
 
 <!-- ============ RESULT ============ -->
 <style>
-.place{font-size:54px;font-weight:900;line-height:1}
-.badge{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:700;color:#fff}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.stat{background:var(--panel2);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+#result{padding:0;max-width:none;position:relative;min-height:100vh;background:linear-gradient(180deg,#2a1b4d 0%,#7a3566 14%,#e2683c 24%,#3b2a5c 28%,#17132e 40%,#0b0d1a 100%)}
+#result:before{content:'';position:absolute;inset:0;background:url(hero.jpg) center top/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 26%,transparent 48%);mask-image:linear-gradient(180deg,#000 0,#000 26%,transparent 48%)}
+.place{font-size:clamp(44px,11vw,68px);font-weight:800;font-style:italic;line-height:1;text-align:center;text-shadow:0 4px 22px rgba(0,0,0,.6);margin:10px 0 12px}
+.place:before{content:'❧ ';color:var(--accent);font-style:normal;font-size:.7em}.place:after{content:' ☙';color:var(--accent);font-style:normal;font-size:.7em}
+#rSub{display:table;margin:0 auto 22px;border-radius:999px;padding:7px 18px;font-size:15px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{border-radius:16px;padding:12px 6px;text-align:center}.stat i{display:block;font-style:normal;font-size:22px;color:var(--accent);line-height:1.1}.stat b{display:block;font-size:clamp(17px,4.4vw,22px)}.stat span{font-size:13px;color:#dfe5f5}
+.chartbox{border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:12px}
 #chart{width:100%;height:auto;display:block}
+.lg{font-size:13px;display:grid;gap:10px;padding-right:6px}.lg span{display:flex;align-items:center;gap:8px}.lg i{display:inline-block;width:20px;height:0;border-top:3px solid #fff}
+.strip{border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px 4px;margin-bottom:12px}
+.strip div{text-align:center;padding:2px 4px}.strip b{display:block;font-size:17px}.strip span{font-size:12px;color:var(--dim)}
+.badge{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:700;color:#fff}
+.ract{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:16px}
+.ract .go{font-size:22px;padding:15px}
 </style>
 <section class="screen" id="result">
-  <div class="top"><div class="logo">Ride <span>complete</span></div></div>
-  <div class="card"><div class="place" id="rPlace"></div><div id="rSub" class="dim" style="margin:6px 0 12px"></div><div id="rPts" style="font-size:22px;font-weight:800;margin-bottom:10px"></div><div id="rBon" class="row" style="margin-bottom:10px"></div><div id="rBadge"></div><p class="small dim" id="rWhy"></p></div>
-  <div class="card"><h3>Your numbers</h3><div class="stats" id="rStats"></div></div>
-  <div class="card"><h3>Speed (white) · knob (colored) · knob target (dashed)</h3><canvas id="chart" width="900" height="260"></canvas></div>
-  <div class="row"><button class="go" id="againBtn" style="flex:1">Ride again</button><button id="rBoardBtn">🏆 Leaderboard</button></div>
+  <div class="bd">
+    <div class="top">
+      <div class="row" style="flex-wrap:nowrap"><button class="round glass" id="rBack" aria-label="Back" style="width:44px;height:44px">←</button><div class="logo"><svg viewBox="0 0 44 30"><path d="M2 28L16 4l7 11 5-6 14 19z" fill="none" stroke="#f5b400" stroke-width="3.5" stroke-linejoin="round"/></svg><div>Breakaway <span>Ride</span></div></div></div>
+      <button class="round glass" id="rHome" aria-label="Home"><svg viewBox="0 0 26 24" width="24" height="22"><path d="M3 12L13 3l10 9v10h-7v-7h-6v7H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="place" id="rPlace"></div><div id="rSub" class="glass"></div>
+    <div class="stats" id="rStats"></div>
+    <div class="chartbox glass"><canvas id="chart" width="900" height="260"></canvas><div class="lg"><span><i></i>Speed</span><span><i id="lgKnob"></i>Knob</span><span><i style="border-top:3px dashed #ffcf3f"></i>Target</span></div></div>
+    <div class="strip glass" id="rStats2"></div>
+    <div class="bpanel glass" style="padding:14px"><div id="rPts" style="font-size:19px;font-weight:800;margin-bottom:10px"></div><div id="rBon" class="row" style="margin-bottom:10px"></div><div id="rBadge"></div><p class="small dim" id="rWhy" style="margin-bottom:0"></p></div>
+    <div class="ract"><button class="pill glass" id="rLogBtn">☰&nbsp; Ride Log</button><button class="go" id="againBtn">▶&nbsp; Ride Again</button><button class="pill glass" id="rBoardBtn">🏆&nbsp; Leaderboard</button></div>
+  </div>
+  <div class="nav glass">
+    <button id="nrRide"><svg viewBox="0 0 26 24"><path d="M3 12L13 3l10 9v10h-7v-7h-6v7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Ride</button>
+    <button class="on"><svg viewBox="0 0 26 24"><rect x="5" y="13" width="4" height="8" rx="1.5" fill="currentColor"/><rect x="11" y="8" width="4" height="13" rx="1.5" fill="currentColor"/><rect x="17" y="3" width="4" height="18" rx="1.5" fill="currentColor"/></svg>Results</button>
+    <button id="nrBoard"><svg viewBox="0 0 26 24"><path d="M8 3h10v6a5 5 0 01-10 0zM8 5H4a4 4 0 004 5M18 5h4a4 4 0 01-4 5M13 14v5M8 21h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leaderboard</button>
+    <button id="nrSet"><svg viewBox="0 0 26 24"><circle cx="13" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 2v3M13 19v3M3 12h3M20 12h3M5.9 4.9l2.1 2.1M18 17l2.1 2.1M5.9 19.1L8 17M18 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</button>
+  </div>
 </section>
 
 <!-- ============ LEADERBOARD ============ -->
 <style>
-.lb{display:grid;grid-template-columns:34px 1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.lb:last-child{border-bottom:0}
-.rank{font-size:22px;font-weight:800;color:var(--dim)}
-.bar{grid-column:2/4;height:16px;border-radius:8px;background:var(--panel2);overflow:hidden;display:flex}
-.bar i{display:block;height:100%}
+#board{padding:0;max-width:none;position:relative;min-height:100vh;background:linear-gradient(180deg,#2a1b4d 0%,#7a3566 16%,#e2683c 27%,#3b2a5c 31%,#17132e 44%,#0b0d1a 100%)}
+#board:before{content:'';position:absolute;inset:0;background:url(hero.jpg) center top/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 30%,transparent 55%);mask-image:linear-gradient(180deg,#000 0,#000 30%,transparent 55%)}
+.bd{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 18px 120px}
+.bttl{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 18px;text-shadow:0 3px 16px rgba(0,0,0,.6)}
+.bttl i{font-style:normal;font-size:46px}.bttl b{display:block;font-size:clamp(30px,7vw,40px);font-weight:800;font-style:italic;line-height:1}.bttl span{font-size:14px;color:#e6e9f5}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin-bottom:18px}
+.pc{border-radius:18px;padding:22px 8px 12px;text-align:center;position:relative;min-height:128px}
+.pc.p1{min-height:158px;border-color:var(--accent);box-shadow:0 0 22px rgba(255,200,40,.4)}
+.pc .n{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#10121f}
+.pc .nm{font-weight:700;font-size:16px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc .pt{font-size:24px;font-weight:800}.pc .pt small{font-size:14px;font-weight:500}
+.pc u{display:block;height:4px;border-radius:2px;margin:8px 14% 0;text-decoration:none}
+.av{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#10121f;border:2px solid rgba(255,255,255,.85);flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:999px;padding:4px;max-width:380px;margin:0 auto 16px}
+.tabs button{border-radius:999px;border:1px solid transparent;background:none;font-size:16px;min-height:42px}.tabs button.on{border-color:var(--accent);background:rgba(255,200,40,.14);font-weight:700}
+.bpanel{border-radius:18px;padding:10px}
+.lbr{display:grid;grid-template-columns:30px 46px 1fr auto;gap:2px 12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);margin-bottom:8px;background:rgba(255,255,255,.04)}
+.lbr.me{border-color:var(--accent);background:rgba(255,200,40,.1)}
+.lbr .rk{font-size:22px;font-weight:800;color:#cbd2e6}.lbr .who b{font-size:17px}.lbr .who small{display:block;color:var(--dim)}
+.lbr .sc{text-align:right}.lbr .sc b{font-size:20px}.lbr .sc small{display:block;color:var(--dim)}
+.lbr .bar{grid-column:3;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;display:flex;margin-top:4px}.lbr .bar i{display:block;height:100%}
+details.how{border-radius:12px;border:1px solid rgba(255,255,255,.12);padding:10px 14px;background:rgba(255,255,255,.04)}details.how summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between}details.how summary:after{content:'⌄'}details.how[open] summary:after{content:'⌃'}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.ride{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ride{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
 .ride:last-child{border-bottom:0}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;color:#fff}
+#lbWho{appearance:none;-webkit-appearance:none;color:#fff;font:inherit;border-radius:999px;padding:10px 34px 10px 16px;min-height:46px;background:rgba(18,21,40,.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") right 14px center no-repeat;border:1px solid rgba(255,255,255,.22)}
 </style>
 <section class="screen" id="board">
-  <div class="top"><div class="logo">Leader<span>board</span></div><button id="backBtn">← Back</button></div>
-  <div class="card"><h3>Total points by rider</h3><div id="lbRows"></div>
-    <div class="legend" style="margin-top:10px"><span><i style="background:var(--easy)"></i>Easy</span><span><i style="background:var(--normal)"></i>Normal</span><span><i style="background:var(--hard)"></i>Difficult</span><span><i style="background:var(--legend)"></i>Legendary</span><span><i style="background:#56617a"></i>Not confirmed</span></div>
-    <p class="small dim">Points = real miles × 10 × difficulty (Easy ×1, Normal ×1.5, Difficult ×2, Legendary ×2.75). Finishing adds 10%, plus 25% / 15% / 10% for 1st / 2nd / 3rd. Beating your best time on a course adds 15% (5% if within 5% of it). Riding with the knob 10+ above target adds 10%, 20+ adds 20%. Each turbo gate hit adds 5 × difficulty. Keeping the knob on target builds a streak worth up to ×1.5 on the miles ridden during it. Bar colors show the difficulty the bike's knob confirmed, not just the one picked.</p></div>
-  <div class="card"><h3>Ride log</h3><div id="rideRows"></div></div>
-  <div class="row"><button id="csvBtn">Copy ride log (CSV)</button><button id="delBtn">Remove selected rider</button></div>
-  <p class="small dim">Riders and rides are shared with every device that opens this game. Demo rides stay on this device.</p>
+  <div class="bd">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 44 30"><path d="M2 28L16 4l7 11 5-6 14 19z" fill="none" stroke="#f5b400" stroke-width="3.5" stroke-linejoin="round"/></svg><div>Breakaway <span>Ride</span></div></div>
+      <div class="row" style="flex-wrap:nowrap"><select id="lbWho" aria-label="Filter by rider"></select><button class="round glass" id="backBtn" aria-label="Home"><svg viewBox="0 0 26 24" width="24" height="22"><path d="M3 12L13 3l10 9v10h-7v-7h-6v7H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
+    </div>
+    <div class="bttl"><i>🏆</i><div><b>Leaderboard</b><span>Total points · All time</span></div></div>
+    <div class="pod" id="lbPod"></div>
+    <div class="tabs glass"><button class="on" id="tabStand">📊&nbsp; Standings</button><button id="tabLog">☰&nbsp; Ride Log</button></div>
+    <div class="bpanel glass" id="pStand"><div id="lbRows"></div>
+      <details class="how"><summary>ⓘ&nbsp; How points work</summary>
+        <div class="legend" style="margin:10px 0"><span><i style="background:var(--easy)"></i>Easy</span><span><i style="background:var(--normal)"></i>Normal</span><span><i style="background:var(--hard)"></i>Difficult</span><span><i style="background:var(--legend)"></i>Legendary</span><span><i style="background:#56617a"></i>Not confirmed</span></div>
+        <p class="small dim" style="margin:0">Points = real miles × 10 × difficulty (Easy ×1, Normal ×1.5, Difficult ×2, Legendary ×2.75). Finishing adds 10%, plus 25% / 15% / 10% for 1st / 2nd / 3rd. Beating your best time on a course adds 15% (5% if within 5% of it). Riding with the knob 10+ above target adds 10%, 20+ adds 20%. Each turbo gate hit adds 5 × difficulty. Keeping the knob on target builds a streak worth up to ×1.5 on the miles ridden during it. Bar colors show the difficulty the bike's knob confirmed, not just the one picked.</p></details></div>
+    <div class="bpanel glass" id="pLog" style="display:none"><div id="rideRows"></div>
+      <div class="row" style="margin-top:12px"><button id="csvBtn">Copy ride log (CSV)</button><button id="delBtn">Remove selected rider</button></div>
+      <p class="small dim">Riders and rides are shared with every device that opens this game. Demo rides stay on this device.</p></div>
+  </div>
+  <div class="nav glass">
+    <button id="nbRide"><svg viewBox="0 0 26 24"><path d="M3 12L13 3l10 9v10h-7v-7h-6v7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Ride</button>
+    <button class="on"><svg viewBox="0 0 26 24"><path d="M8 3h10v6a5 5 0 01-10 0zM8 5H4a4 4 0 004 5M18 5h4a4 4 0 01-4 5M13 14v5M8 21h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leaderboard</button>
+    <button id="nbStats"><svg viewBox="0 0 26 24"><rect x="5" y="13" width="4" height="8" rx="1.5" fill="currentColor"/><rect x="11" y="8" width="4" height="13" rx="1.5" fill="currentColor"/><rect x="17" y="3" width="4" height="18" rx="1.5" fill="currentColor"/></svg>Stats</button>
+    <button id="nbSet"><svg viewBox="0 0 26 24"><circle cx="13" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 2v3M13 19v3M3 12h3M20 12h3M5.9 4.9l2.1 2.1M18 17l2.1 2.1M5.9 19.1L8 17M18 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</button>
+  </div>
 </section>
 <div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:none;z-index:9;max-width:90vw"></div>
 
@@ -405,15 +460,23 @@ function drawBoard(){
   const rows=store.riders.map(r=>{const rides=store.rides.filter(x=>x.rider===r.id&&!x.demo),seg={easy:0,normal:0,hard:0,legend:0,none:0};
     rides.forEach(x=>seg[ORDER.includes(x.credit)?x.credit:'none']+=pts(x));
     return{r,rides,seg,total:rides.reduce((s,x)=>s+pts(x),0),dist:rides.reduce((s,x)=>s+x.dist,0),wins:rides.filter(x=>x.place===1).length}}).sort((a,b)=>b.total-a.total||b.dist-a.dist);
-  const max=Math.max(1,...rows.map(x=>x.total));
-  $('lbRows').innerHTML=rows.length?rows.map((x,i)=>'<div class="lb"><div class="rank">'+(i+1)+'</div><div><b style="color:'+x.r.color+'">'+esc(x.r.name)+'</b> <span class="dim small">'+x.rides.length+' rides · '+x.wins+' wins</span></div><div><b style="font-size:20px">'+x.total+'</b> pts <span class="dim small">· '+fDist(x.dist)+' '+uDist()+'</span></div><div class="bar">'+
-    [...ORDER,'none'].map(k=>'<i style="width:'+(x.seg[k]/max*100)+'%;background:'+(DIFF[k]?DIFF[k].color:'#56617a')+'"></i>').join('')+'</div></div>').join(''):'<span class="dim">No riders yet.</span>';
+  const max=Math.max(1,...rows.map(x=>x.total)),av=(r,sz)=>'<span class="av" style="background:'+r.color+(sz?';width:'+sz+'px;height:'+sz+'px':'')+'">'+esc(r.name.trim().charAt(0).toUpperCase())+'</span>';
+  const medal=['#ffd24a','#9ecbff','#ffb08a'],pod=[rows[1],rows[0],rows[2]],pn=[2,1,3];
+  $('lbPod').innerHTML=pod.map((x,i)=>x?'<div class="pc glass'+(pn[i]===1?' p1':'')+'"><span class="n" style="background:'+medal[pn[i]-1]+'">'+pn[i]+'</span>'+av(x.r,pn[i]===1?52:44)+'<div class="nm">'+esc(x.r.name)+'</div><div class="pt">'+x.total+' <small>pts</small></div><u style="background:'+medal[pn[i]-1]+'"></u></div>':'<div></div>').join('');
+  $('lbPod').style.display=rows.length?'':'none';
+  $('lbRows').innerHTML=rows.length?rows.map((x,i)=>'<div class="lbr'+(x.r.id===store.set.rider?' me':'')+'"><div class="rk" style="color:'+(medal[i]||'#cbd2e6')+'">'+(i+1)+'</div>'+av(x.r)+'<div class="who"><b>'+esc(x.r.name)+'</b><small>'+x.rides.length+' ride'+(x.rides.length===1?'':'s')+' · '+x.wins+' win'+(x.wins===1?'':'s')+'</small></div><div class="sc"><b>'+x.total+'</b> pts<small>'+fDist(x.dist)+' '+uDist()+'</small></div><div class="bar">'+
+    [...ORDER,'none'].map(k=>'<i style="width:'+(x.seg[k]/max*100)+'%;background:'+(DIFF[k]?DIFF[k].color:'#56617a')+'"></i>').join('')+'</div></div>').join(''):'<p class="dim">No riders yet.</p>';
+  {const sel=$('lbWho'),cur=sel.value;sel.innerHTML='<option value="">All Riders</option>'+store.riders.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('');sel.value=store.riders.some(r=>r.id===cur)?cur:''}
   const name=id=>{const r=store.riders.find(r=>r.id===id);return r?r.name:'Removed rider'};
-  const list=store.rides.slice().reverse().slice(0,40);
+  const fw=$('lbWho').value,list=store.rides.filter(x=>!fw||x.rider===fw).slice().reverse().slice(0,40);
   $('rideRows').innerHTML=list.length?list.map(x=>{const d=DIFF[x.diff];
     return '<div class="ride"><div><b>'+esc(name(x.rider))+'</b> · '+MAPS[x.map].name+' <span class="tag" style="background:'+d.color+'">'+d.name+'</span> '+(x.demo?'<span class="tag" style="background:#56617a">demo</span>':x.verified?'<span class="tag" style="background:var(--easy)">✓ confirmed</span>':'<span class="tag" style="background:#56617a">not confirmed</span>')+'</div><div><b>'+(x.demo?'':pts(x)+' pts · ')+(x.dnf?'Ended early':ord(x.place)+' of '+x.of)+'</b></div><div class="dim">'+new Date(x.t).toLocaleDateString()+' · '+fDist(x.dist)+' '+uDist()+' · '+fTime(x.time)+' · avg '+fSpd(x.avgV)+' '+uSpd()+(x.avgCad?' · '+Math.round(x.avgCad)+' rpm':'')+(x.avgPow?' · '+Math.round(x.avgPow)+' W':'')+(x.avgRes!=null?' · knob '+Math.round(x.avgRes):'')+'</div><div></div></div>'}).join(''):'<span class="dim">No rides yet.</span>';
   $('delBtn').textContent='Remove selected rider';$('delBtn').dataset.arm='';
 }
+function boardTab(log){$('tabStand').classList.toggle('on',!log);$('tabLog').classList.toggle('on',log);$('pStand').style.display=log?'none':'';$('pLog').style.display=log?'':'none'}
+$('tabStand').onclick=()=>boardTab(false);$('tabLog').onclick=()=>boardTab(true);$('lbWho').onchange=()=>{drawBoard();if($('lbWho').value)boardTab(true)};
+$('nbRide').onclick=$('rBack').onclick=$('rHome').onclick=$('nrRide').onclick=()=>$('backBtn').click();$('nrBoard').onclick=()=>$('rBoardBtn').click();$('nrSet').onclick=()=>openSheet('shSet');$('rLogBtn').onclick=()=>{$('rBoardBtn').click();boardTab(true)};
+$('nbRide').onclick=()=>$('backBtn').click();$('nbStats').onclick=()=>openSheet('shStats');$('nbSet').onclick=()=>openSheet('shSet');
 const ord=n=>n+(['th','st','nd','rd'][n%10>3||Math.floor(n/10)%10===1?0:n%10]||'th');
 $('csvBtn').onclick=async()=>{const name=id=>(store.riders.find(r=>r.id===id)||{name:'removed'}).name;
   const csv=['date,rider,map,difficulty,confirmed_level,verified,place,distance_m,time_s,avg_speed_kmh,max_speed_kmh,avg_cadence_rpm,avg_power_w,avg_knob,pct_on_target,kcal,demo,points,turbo_gates_hit,turbo_gates_passed,best_streak'].concat(store.rides.map(x=>[new Date(x.t).toISOString(),JSON.stringify(name(x.rider)),x.map,x.diff,x.confirmed,x.verified,x.dnf?'DNF':x.place,Math.round(x.dist),Math.round(x.time),x.avgV.toFixed(2),x.maxV.toFixed(2),x.avgCad?x.avgCad.toFixed(0):'',x.avgPow?x.avgPow.toFixed(0):'',x.avgRes!=null?x.avgRes.toFixed(0):'',x.pct!=null?Math.round(x.pct*100):'',x.kcal||'',x.demo,pts(x),x.gates||0,x.gatesTot||0,(1+(x.streak||0)).toFixed(1)].join(','))).join('\n');
@@ -1016,26 +1079,28 @@ function rideFrom(S,early){
 }
 function drawResult(x){
   const D=DIFF[x.diff];
-  $('rPlace').textContent=x.dnf?'Ride ended early':ord(x.place)+' place';
+  $('rPlace').textContent=x.dnf?'Ended Early':ord(x.place)+' Place';$('lgKnob').style.borderTopColor=D.color;
   const who=store.riders.find(r=>r.id===x.rider),m=MULT[x.credit]||1,bn=bonusOf(x);
   $('rPts').textContent=x.demo?'':pts(x)+' points  =  '+(x.dist/1609.34).toFixed(2)+' real mi × 10 × '+m+(bn?'  + '+Math.round(bn*100)+'% bonus':'')+(Math.round((x.sm||0)/1609.34*10*m*(1+bn))>0?'  + streak '+Math.round(x.sm/1609.34*10*m*(1+bn)):'')+(x.gates?'  + gates '+Math.round(x.gates*GATE_PTS*m):'');
   const chips=[];if(!x.demo){if(!x.dnf)chips.push(['Finished','+10%']);if(PLACE[x.place])chips.push([ord(x.place)+' place','+'+PLACE[x.place]*100+'%']);
     if(x.pbB===.15)chips.push(['New best time! (was '+fTime(x.best)+')','+15%']);else if(x.pbB===.05)chips.push(['Close to your best '+fTime(x.best),'+5%']);else if(!x.dnf&&x.best==null)chips.push(['Benchmark set: '+fTime(x.time),'beat it next time']);else if(!x.dnf)chips.push(['Best is '+fTime(x.best),'no bonus']);
     if(odOf(x))chips.push(['Overdrive: knob '+Math.round(x.avgRes-DIFF[x.diff].knob)+' above target','+'+odOf(x)*100+'%'])}
   $('rBon').innerHTML=chips.map(c=>'<span class="tag" style="background:var(--panel2);font-size:13px;padding:4px 10px">'+esc(c[0])+' <b style="color:var(--accent)">'+esc(c[1])+'</b></span>').join('');
-  $('rSub').textContent=(who?who.name:'Rider')+' · '+MAPS[x.map].name+' · '+D.name+(x.dnf?'':' · '+(x.of-1)+' rivals');
+  $('rSub').textContent=(who?who.name+'  ·  ':'')+MAPS[x.map].name+'  ·  '+D.name+(x.dnf?'':'  ·  '+(x.of-1)+' Rivals');
   let badge,why;
   if(x.demo){badge=['#56617a','Demo ride'];why='Demo rides are saved in the log but never count on the leaderboard.'}
   else if(x.confirmed==='unknown'){badge=['#56617a','Difficulty not confirmed'];why="The bike did not report its knob level, so this ride can't be checked."}
   else if(x.verified){badge=[D.color,'✓ '+D.name+' confirmed'];why='Knob was at or above target for '+Math.round(x.pct*100)+'% of the ride (needs '+NEED*100+'%). Average knob '+Math.round(x.avgRes)+'.'}
   else{const c=DIFF[x.confirmed];badge=[c?c.color:'#56617a',c?'Counted as '+c.name:'Below Easy level'];why='You picked '+D.name+', but the knob was on target only '+Math.round(x.pct*100)+'% of the ride (needs '+NEED*100+'%). Average knob '+Math.round(x.avgRes)+'. The leaderboard credits the level the knob confirms.'}
   $('rBadge').innerHTML='<span class="badge" style="background:'+badge[0]+'">'+badge[1]+'</span>';$('rWhy').textContent=why;
-  const st=[[fDist(x.dist)+' '+uDist(),'Distance'],[fTime(x.time),'Time'],[fSpd(x.avgV)+' '+uSpd(),'Avg speed'],[fSpd(x.maxV)+' '+uSpd(),'Top speed'],[x.avgCad?Math.round(x.avgCad)+' rpm':'–','Avg cadence'],[x.avgPow!=null?Math.round(x.avgPow)+' W':'–','Avg power'],[x.avgRes!=null?Math.round(x.avgRes):'–','Avg knob'],[x.kcal!=null?'≈'+x.kcal+' kcal':'–','Energy'],[(x.gates||0)+' of '+(x.gatesTot||0),'Turbo gates'],['×'+(1+(x.streak||0)).toFixed(1),'Best streak']];
-  $('rStats').innerHTML=st.map(([v,l])=>'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  const st=[['⛰',fDist(x.dist)+' '+uDist(),'Distance'],['⏱',fTime(x.time),'Time'],['◔',fSpd(x.avgV)+' '+uSpd(),'Avg Speed'],['⚡',x.avgPow!=null?Math.round(x.avgPow)+' W':'–','Avg Power']];
+  $('rStats').innerHTML=st.map(([i,v,l])=>'<div class="stat glass"><i>'+i+'</i><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  const s2=[[x.kcal!=null?'≈'+x.kcal+' kcal':'–','Energy'],[x.avgCad?Math.round(x.avgCad)+' rpm':'–','Avg Cadence'],[(x.gates||0)+' of '+(x.gatesTot||0),'Turbo Gates'],['×'+(1+(x.streak||0)).toFixed(1),'Best Streak'],[fSpd(x.maxV)+' '+uSpd(),'Top Speed'],[x.avgRes!=null?Math.round(x.avgRes):'–','Avg Knob']];
+  $('rStats2').innerHTML=s2.map(([v,l])=>'<div><b>'+v+'</b><span>'+l+'</span></div>').join('');
   const c=$('chart'),g=c.getContext('2d'),S=x.samples||[],w=900,h=260,pad=30;g.clearRect(0,0,w,h);
   if(S.length<2){g.fillStyle='#93a0b8';g.font='20px system-ui';g.fillText('Ride was too short for a chart.',pad,h/2);return}
   const tm=S[S.length-1][0],vm=Math.max(10,...S.map(s=>s[1]))*1.1,X=t=>pad+(w-pad*2)*t/tm,line=(fy,col,dash,lw)=>{g.beginPath();let on=false;S.forEach(s=>{const y=fy(s);if(y==null){on=false;return}on?g.lineTo(X(s[0]),y):g.moveTo(X(s[0]),y);on=true});g.setLineDash(dash||[]);g.lineWidth=lw||3;g.strokeStyle=col;g.stroke();g.setLineDash([])};
-  g.strokeStyle='#2c3850';g.lineWidth=1;for(let i=0;i<=4;i++){const y=pad+(h-pad*2)*i/4;g.beginPath();g.moveTo(pad,y);g.lineTo(w-pad,y);g.stroke()}
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;for(let i=0;i<=4;i++){const y=pad+(h-pad*2)*i/4;g.beginPath();g.moveTo(pad,y);g.lineTo(w-pad,y);g.stroke()}
   const yk=k=>h-pad-(h-pad*2)*k/100;
   line(s=>yk(s[5]),'#ffcf3f',[8,6],2);line(s=>s[4]==null?null:yk(s[4]),D.color,null,3);line(s=>h-pad-(h-pad*2)*s[1]/vm,'#fff',null,3);
   g.fillStyle='#93a0b8';g.font='16px system-ui';g.fillText('0:00',pad,h-8);g.textAlign='right';g.fillText(fTime(tm),w-pad,h-8);g.textAlign='left';
