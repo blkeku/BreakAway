@@ -112,15 +112,30 @@ h1,h2,h3{margin:0}
     <div class="row" id="riders"></div>
     <form class="row" id="pinAsk" style="margin-top:10px;display:none"><b id="pinWho"></b><input id="pinIn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off" style="width:90px"><button>Unlock</button></form>
     <hr style="border:0;border-top:1px solid rgba(255,255,255,.15);margin:14px 0">
-    <form class="row" id="addRider"><input id="riderName" maxlength="14" placeholder="New rider name" autocomplete="off"><input id="riderPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off" style="width:120px"><button>＋ Add Rider</button></form></div>
+    <form class="row" id="addRider"><input id="riderName" maxlength="14" placeholder="New rider name" autocomplete="off"><input id="riderPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" autocomplete="off" style="width:120px"><button>＋ Add Rider</button></form><button class="ghost" id="rsOpen">⚙&nbsp; Rider settings</button></div>
   <div class="sheet ctr" id="shBike"><button class="x" data-x>✕</button><div class="bico" id="bikeIco">🚲</div><h2 id="bikeTitle"></h2><p class="sub" id="bikeTxt"></p>
     <p class="small dim" id="bikeHint">Pedal a few turns to wake the bike, close the Yesoul app, then connect.</p>
-    <button class="gold" id="btBike">ᛒ&nbsp; Connect Bike</button><button class="gold" id="bikeOk" data-x>Continue ✓</button><button class="ghost" id="btDemo"></button></div>
+    <button class="gold" id="btBike">ᛒ&nbsp; Connect Bike</button><button class="gold" id="bikeOk" data-x>Continue ✓</button><button class="ghost" id="btDemo"></button><button class="ghost" id="btHr">Connect heart-rate strap</button></div>
   <div class="sheet wide" id="shMap"><button class="x" data-x>✕</button><h2>Choose Map</h2><p class="sub">Swipe to see them all.</p><div class="maps" id="maps"></div><button class="gold" data-x>Apply</button></div>
   <div class="sheet" id="shDiff"><button class="x" data-x>✕</button><h2>Choose Difficulty</h2><p class="sub">Sets rival speed and knob range.</p><div class="diffs" id="diffs"></div><button class="gold" data-x>Apply</button></div>
   <div class="sheet" id="shDist"><button class="x" data-x>✕</button><h2>Ride Length</h2><p class="sub">How far today?</p><div class="row" id="dists" style="margin-bottom:14px"></div><button class="gold" data-x>Apply</button></div>
   <div class="sheet" id="shStats"><button class="x" data-x>✕</button><h2>Stats</h2><p class="sub" id="statsWho"></p><div class="sgrid" id="statsBody"></div></div>
-  <div class="sheet" id="shSet"><button class="x" data-x>✕</button><h2>Settings</h2><p class="sub">These apply on this device.</p><button class="ghost" id="unitBtn" style="margin-top:0"></button><button class="ghost" id="btHr">Connect heart-rate strap</button></div>
+  <div class="sheet" id="shRSet"><button class="x" data-x>✕</button><h2 style="font-style:italic">Rider <span style="color:var(--accent)">Settings</span></h2>
+    <div style="display:flex;align-items:center;gap:16px;margin:16px 0 18px"><div class="bigav" id="rsAv"></div><div><b id="rsName" style="font-size:24px;font-style:italic"></b><div class="dim" id="rsStats"></div></div></div>
+    <button class="rsrow" id="rsLook">🎨 Customize Rider &amp; Bike<span>›</span></button><button class="rsrow" id="rsEdit">👤 Edit Name<span>›</span></button><button class="rsrow" id="rsPin">⠿ Change PIN<span>›</span></button><button class="rsrow" id="rsReset">📊 Reset Stats<span>›</span></button>
+    <hr style="border:0;border-top:1px solid rgba(255,255,255,.15);margin:14px 0"><button class="danger" id="rsDel">🗑&nbsp; Delete Rider</button></div>
+  <div class="sheet" id="shLook"><button class="x" data-x>✕</button><h2 style="font-style:italic">Rider <span style="color:var(--accent)">&amp; Bike</span></h2>
+    <div id="lkStage"><canvas id="lkCv"></canvas><div id="lkMsg" class="dim small"></div></div>
+    <div class="lktabs"><button id="lkT0" class="on">Rider</button><button id="lkT1">Bike</button></div>
+    <div id="lkOpts"></div>
+    <button class="gold" id="lkSave" style="font-style:italic">Save Look</button><button class="ghost" id="lkCancel">Cancel</button></div>
+  <div class="sheet" id="shEdit"><button class="x" data-x>✕</button><h2 id="edTitle"></h2><p class="sub" id="edSub"></p><form id="edForm"><input id="edIn" autocomplete="off"><button class="gold">Save</button></form><button class="ghost" id="edCancel">Cancel</button></div>
+  <div class="sheet ctr" id="shConf"><button class="x" data-x>✕</button><div class="bico off" style="color:#ff5a66">🗑</div><h2 id="cfTitle" style="font-style:italic;font-size:28px"></h2><p id="cfText" style="margin:10px 0 18px;line-height:1.5"></p><button class="gold" id="cfYes" style="font-style:italic"></button><button class="ghost" id="cfNo">Cancel</button></div>
+  <div class="sheet" id="shPref"><button class="x" data-x>✕</button><h2>Ride Preferences</h2><p class="sub">Your last choices are remembered on this device.</p><button class="rsrow" id="pfMap"></button><button class="rsrow" id="pfDiff"></button><button class="rsrow" id="pfDist"></button><button class="rsrow" id="pfCont"></button></div>
+  <div class="sheet" id="shAbout"><button class="x" data-x>✕</button><h2>About</h2><p class="sub">Breakaway Ride</p>
+    <p class="small" style="line-height:1.6">A bike racing game for a Bluetooth exercise bike. Three long maps (Frozen Summit, Ember Canyon, Neon Overdrive) and five one-mile circuits.</p>
+    <p class="small" style="line-height:1.6"><b>Your data.</b> Rider names, PINs (stored scrambled, never as typed) and ride results are saved on this device and in the shared leaderboard, so every device that opens this game sees the same riders and rides. Demo rides stay on this device.</p>
+    <p class="small dim" id="abSync"></p></div>
 </div>
 
 <!-- ============ RACE ============ -->
@@ -226,7 +241,7 @@ details.how{border-radius:12px;border:1px solid rgba(255,255,255,.12);padding:10
         <div class="legend" style="margin:10px 0"><span><i style="background:var(--easy)"></i>Easy</span><span><i style="background:var(--normal)"></i>Normal</span><span><i style="background:var(--hard)"></i>Difficult</span><span><i style="background:var(--legend)"></i>Legendary</span><span><i style="background:#56617a"></i>Not confirmed</span></div>
         <p class="small dim" style="margin:0">Points = real miles × 10 × difficulty (Easy ×1, Normal ×1.5, Difficult ×2, Legendary ×2.75). Finishing adds 10%, plus 25% / 15% / 10% for 1st / 2nd / 3rd. Beating your best time on a course adds 15% (5% if within 5% of it). Riding with the knob 10+ above target adds 10%, 20+ adds 20%. Each turbo gate hit adds 5 × difficulty. Keeping the knob on target builds a streak worth up to ×1.5 on the miles ridden during it. Bar colors show the difficulty the bike's knob confirmed, not just the one picked.</p></details></div>
     <div class="bpanel glass" id="pLog" style="display:none"><div id="rideRows"></div>
-      <div class="row" style="margin-top:12px"><button id="csvBtn">Copy ride log (CSV)</button><button id="delBtn">Remove selected rider</button></div>
+      <div class="row" style="margin-top:12px"><button id="csvBtn">Copy ride log (CSV)</button><button id="delBtn" style="display:none">Remove selected rider</button></div>
       <p class="small dim">Riders and rides are shared with every device that opens this game. Demo rides stay on this device.</p></div>
   </div>
   <div class="nav glass">
@@ -234,6 +249,50 @@ details.how{border-radius:12px;border:1px solid rgba(255,255,255,.12);padding:10
     <button class="on"><svg viewBox="0 0 26 24"><path d="M8 3h10v6a5 5 0 01-10 0zM8 5H4a4 4 0 004 5M18 5h4a4 4 0 01-4 5M13 14v5M8 21h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leaderboard</button>
     <button id="nbStats"><svg viewBox="0 0 26 24"><rect x="5" y="13" width="4" height="8" rx="1.5" fill="currentColor"/><rect x="11" y="8" width="4" height="13" rx="1.5" fill="currentColor"/><rect x="17" y="3" width="4" height="18" rx="1.5" fill="currentColor"/></svg>Stats</button>
     <button id="nbSet"><svg viewBox="0 0 26 24"><circle cx="13" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 2v3M13 19v3M3 12h3M20 12h3M5.9 4.9l2.1 2.1M18 17l2.1 2.1M5.9 19.1L8 17M18 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</button>
+  </div>
+</section>
+<!-- ============ SETTINGS ============ -->
+<style>
+#settings{padding:0;max-width:none;position:relative;min-height:100vh;background:linear-gradient(180deg,#1c1a4a 0%,#5a2a7a 12%,#e2683c 22%,#3b2a5c 26%,#17132e 38%,#0b0d1a 100%)}
+#settings:before{content:'';position:absolute;inset:0;background:url(hero.jpg) center top/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 26%,transparent 48%);mask-image:linear-gradient(180deg,#000 0,#000 26%,transparent 48%)}
+.sttl{font-size:clamp(44px,10vw,64px);font-weight:800;font-style:italic;line-height:1;margin:14px 0 6px;text-shadow:0 4px 22px rgba(0,0,0,.6)}
+.srow{display:grid;grid-template-columns:54px 1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;border-radius:18px;padding:16px 16px;margin-bottom:12px;min-height:84px}
+.srow>i{font-style:normal;font-size:30px;color:var(--accent);text-align:center;grid-row:1/3}
+.srow>b{font-size:20px;font-style:italic;font-weight:800;align-self:end}.srow>small{color:#cdd3e6;font-size:14px;grid-column:2;align-self:start}
+.srow>span{grid-row:1/3;grid-column:3;display:flex;align-items:center;gap:10px;font-size:16px}
+.srow .pv{border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.rsrow{display:flex;align-items:center;gap:14px;width:100%;border-radius:999px;padding:12px 18px;margin-bottom:10px;background:rgba(255,255,255,.07);font-size:17px;text-align:left}
+.rsrow span{margin-left:auto}
+.danger{width:100%;border-radius:999px;border:1.5px solid #ef4444;color:#ff5a66;background:rgba(239,68,68,.12);font-weight:800;font-style:italic;font-size:18px;padding:12px}
+.bigav{width:76px;height:76px;border-radius:50%;border:2.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;flex:none;box-shadow:0 0 16px rgba(255,200,40,.35)}
+#settings .bd{padding-bottom:120px}
+#lkStage{position:relative;height:250px;border-radius:16px;margin:10px 0 12px;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#3a3320 0,#191b2c 55%,#0d0f1c 100%)}
+#lkCv{width:100%;height:100%;display:block;touch-action:none}#lkMsg{position:absolute;left:0;right:0;bottom:8px;text-align:center}
+.lktabs{display:flex;gap:8px;margin-bottom:12px}.lktabs button{flex:1;border-radius:999px;padding:9px;background:rgba(255,255,255,.07);font-weight:700}.lktabs button.on{background:var(--accent);color:#111}
+.lkg{margin-bottom:12px}.lkg>b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#cdd3e6;margin-bottom:6px}
+.lkr{display:flex;flex-wrap:wrap;gap:8px}.lkr button{border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);border:2px solid transparent;min-height:40px}
+.lkr button.sw{width:40px;height:40px;padding:0;border:2px solid rgba(255,255,255,.25)}.lkr button.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,200,40,.35)}
+#shEdit input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px;margin-bottom:12px;color:#fff;font:inherit}
+</style>
+<section class="screen" id="settings">
+  <div class="bd">
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 44 30"><path d="M2 28L16 4l7 11 5-6 14 19z" fill="none" stroke="#f5b400" stroke-width="3.5" stroke-linejoin="round"/></svg><div>Breakaway <span>Ride</span></div></div>
+      <button class="round glass" id="sBack" aria-label="Back">←</button>
+    </div>
+    <div class="sttl">Settings</div><p style="font-size:18px;margin:0 0 22px;text-shadow:0 2px 10px rgba(0,0,0,.6)">Customize your ride experience.</p>
+    <button class="srow glass" id="sRiders"><i>👥</i><b>Riders</b><small>Manage rider profiles.</small><span><span class="pv" id="sRidersN"></span>›</span></button>
+    <button class="srow glass" id="sUnits"><i>📏</i><b>Units</b><small>Choose miles or kilometers.</small><span><span class="pv" id="unitBtn"></span>›</span></button>
+    <button class="srow glass" id="sConn"><i>ᛒ</i><b>Connections</b><small>Pair your bike and accessories.</small><span><span class="pv"><span class="dot" id="sDot"></span><span id="sBike"></span></span>›</span></button>
+    <button class="srow glass" id="sLook"><i>🎨</i><b>Rider &amp; Bike</b><small>Change your look, kit, bike and wheels.</small><span>›</span></button>
+    <button class="srow glass" id="sPref"><i>🎚</i><b>Ride Preferences</b><small>Default difficulty, distance, and map.</small><span>›</span></button>
+    <button class="srow glass" id="sAbout"><i>ⓘ</i><b>About</b><small>App version, support, and privacy.</small><span>›</span></button>
+  </div>
+  <div class="nav glass">
+    <button id="nsRide"><svg viewBox="0 0 26 24"><path d="M3 12L13 3l10 9v10h-7v-7h-6v7H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Ride</button>
+    <button id="nsBoard"><svg viewBox="0 0 26 24"><path d="M8 3h10v6a5 5 0 01-10 0zM8 5H4a4 4 0 004 5M18 5h4a4 4 0 01-4 5M13 14v5M8 21h10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Leaderboard</button>
+    <button id="nsStats"><svg viewBox="0 0 26 24"><rect x="5" y="13" width="4" height="8" rx="1.5" fill="currentColor"/><rect x="11" y="8" width="4" height="13" rx="1.5" fill="currentColor"/><rect x="17" y="3" width="4" height="18" rx="1.5" fill="currentColor"/></svg>Stats</button>
+    <button class="on"><svg viewBox="0 0 26 24"><circle cx="13" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 2v3M13 19v3M3 12h3M20 12h3M5.9 4.9l2.1 2.1M18 17l2.1 2.1M5.9 19.1L8 17M18 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</button>
   </div>
 </section>
 <div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:none;z-index:9;max-width:90vw"></div>
@@ -304,7 +363,7 @@ const DB='https://breakaway-2bf87-default-rtdb.firebaseio.com/breakaway';
 const api=(p,m,b)=>fetch(DB+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 const num=v=>typeof v==='number'&&isFinite(v)?v:0,vals=o=>o?Object.values(o).filter(x=>x&&typeof x==='object'):[],okId=s=>/^[\w-]{1,40}$/.test(s);
 function cleanRider(r){if(typeof r.id!=='string'||!okId(r.id)||typeof r.name!=='string'||!r.name.trim())return null;
-  return{id:r.id,name:r.name.trim().slice(0,14),color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#93a0b8',pin:typeof r.pin==='string'?r.pin.slice(0,64):''}}
+  return Object.assign({id:r.id,name:r.name.trim().slice(0,14),color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#93a0b8',pin:typeof r.pin==='string'?r.pin.slice(0,64):''},cleanLook(r.look)?{look:cleanLook(r.look)}:{})}
 function cleanRide(x){const id=String(x.id),lv=v=>ORDER.includes(v)||v==='none'?v:'unknown';
   if(!okId(id)||!MAPS[x.map]||!DIFF[x.diff]||typeof x.rider!=='string')return null;
   return{id,t:num(x.t),rider:x.rider,map:x.map,diff:x.diff,confirmed:lv(x.confirmed),verified:x.verified===true,credit:lv(x.credit),pct:x.pct==null?null:num(x.pct),dist:num(x.dist),time:num(x.time),place:x.place==null?null:Math.round(num(x.place)),of:Math.round(num(x.of))||6,dnf:x.dnf===true,
@@ -321,11 +380,13 @@ async function sync(){
     vals(d.rides).forEach(x=>{x=cleanRide(x);if(x)cx[x.id]=x});
     for(const id of store.pend.gone){gone[id]=true;await api('/gone/'+id,'PUT',true);if(cr[id]){await api('/riders/'+id,'DELETE');delete cr[id]}}
     store.pend.gone=[];
-    for(const x of Object.values(cx))if(gone[x.rider]){api('/rides/'+x.id,'DELETE').catch(()=>{});delete cx[x.id]}
+    const rs=Object.assign({},d.reset);if(store.pend.reset){for(const id of Object.keys(store.pend.reset)){rs[id]=Math.max(+rs[id]||0,store.pend.reset[id]);try{await api('/reset/'+id,'PUT',rs[id])}catch(e){}}store.pend.reset={}}
+    const old=x=>+rs[x.rider]>0&&x.t<=+rs[x.rider];
+    for(const x of Object.values(cx))if(gone[x.rider]||old(x)){api('/rides/'+x.id,'DELETE').catch(()=>{});delete cx[x.id]}
     store.riders=store.riders.filter(r=>!gone[r.id]);
     for(const r of store.riders)if(!cr[r.id]){await api('/riders/'+r.id,'PUT',r);cr[r.id]=r}
     Object.values(cr).forEach(r=>{const i=store.riders.findIndex(x=>x.id===r.id);if(i<0)store.riders.push(r);else Object.assign(store.riders[i],r)});
-    store.rides=store.rides.filter(x=>!gone[x.rider]);
+    store.rides=store.rides.filter(x=>!gone[x.rider]&&(x.demo||!old(x)));
     for(const x of store.rides)if(!x.demo&&!cx[String(x.id)]){const c=Object.assign({},x,{id:String(x.id)});delete c.samples;await api('/rides/'+c.id,'PUT',c)}
     const have=new Set(store.rides.map(x=>String(x.id)));
     Object.values(cx).forEach(x=>{if(!have.has(x.id))store.rides.push(x)});
@@ -335,7 +396,7 @@ async function sync(){
   }catch(e){syncMsg='Shared leaderboard: offline right now. Rides stay on this device and upload later.'}
   syncing=false;refresh();
 }
-function refresh(){drawRiders();drawGo();drawResume();if($('board').classList.contains('on'))drawBoard()}
+function refresh(){drawRiders();drawGo();drawResume();if($('board').classList.contains('on'))drawBoard();if($('settings').classList.contains('on'))drawSettings()}
 addEventListener('online',()=>sync());
 
 /* ---------- bike over Bluetooth (FTMS) ---------- */
@@ -410,7 +471,7 @@ function mapSvg(m){let p='';const ys=[];for(let i=0;i<=60;i++)ys.push(elevU(m,i/
   ys.forEach((y,i)=>p+=(i?'L':'M')+(i*200/60).toFixed(1)+' '+(64-(y-lo)/(hi-lo)*50).toFixed(1));
   return '<svg viewBox="0 0 200 70" preserveAspectRatio="none"><defs><linearGradient id="g'+m.seed+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+m.sky[0]+'"/><stop offset="1" stop-color="'+m.sky[1]+'"/></linearGradient></defs><rect width="200" height="70" fill="url(#g'+m.seed+')"/><path d="'+p+'L200 70L0 70Z" fill="'+m.ground+'"/></svg>'}
 function drawSetup(){
-  $('unitBtn').textContent=mi()?'Units: miles':'Units: km';
+  $('unitBtn').textContent=mi()?'Miles':'Kilometers';
   const mp=$('maps');mp.innerHTML='';
   Object.entries(MAPS).forEach(([id,m])=>{const b=document.createElement('button');b.className='map'+(store.set.map===id?' sel':'');b.innerHTML=mapSvg(m)+'<b>'+m.name+'</b><small>'+m.tag+'</small>';b.onclick=()=>{store.set.map=id;save();drawSetup()};mp.appendChild(b)});
   const df=$('diffs');df.innerHTML='';
@@ -440,14 +501,72 @@ function drawStats(){
   $('statsBody').innerHTML=rows.map(([v,l])=>'<div><b>'+v+'</b><span>'+l+'</span></div>').join('')}
 $('ov').onclick=e=>{if(e.target===$('ov')||e.target.hasAttribute('data-x'))closeSheet()};
 $('riderBtn').onclick=()=>openSheet('shRider');$('bikeBtn').onclick=()=>openSheet('shBike');$('tMap').onclick=()=>openSheet('shMap');$('tDiff').onclick=()=>openSheet('shDiff');$('tDist').onclick=()=>openSheet('shDist');
-$('navStats').onclick=()=>openSheet('shStats');$('navSet').onclick=()=>openSheet('shSet');$('navBoard').onclick=()=>$('boardBtn').click();
+$('navStats').onclick=()=>openSheet('shStats');$('navSet').onclick=()=>{drawSettings();show('settings')};$('navBoard').onclick=()=>$('boardBtn').click();
 {const im=new Image();im.onload=()=>$('heroBg').classList.add('img');im.src='hero.jpg'}
+/* ---------- customise rider + bike ---------- */
+const LKV={r:null,raf:0,g:null,look:null,tab:0,yaw:.9,drag:null};
+function lookStart(){
+  const cv=$('lkCv'),V=LKV;$('lkMsg').textContent='Loading model…';
+  if(!V.r){V.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});V.r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    V.sc=new THREE.Scene();V.sc.add(new THREE.HemisphereLight('#fff','#667',2.0));const d=new THREE.DirectionalLight('#fff3dc',2.2);d.position.set(.6,1,.8);V.sc.add(d);
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(1.25,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28}));V.sc.add(fl);
+    V.cam=new THREE.PerspectiveCamera(32,1,.1,30);V.cam.position.set(0,1.0,3.3);V.cam.lookAt(0,.85,0);
+    cv.onpointerdown=e=>{V.drag=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(V.drag!=null){V.yaw+=(e.clientX-V.drag)*.012;V.drag=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>{V.drag=null}}
+  if(V.g){V.sc.remove(V.g);riderFree(V.g)}V.g=new THREE.Group();V.g.userData={crank:0};V.sc.add(V.g);
+  riderLoad().then(()=>{$('lkMsg').textContent='Drag to turn';riderBuild(V.g,V.look)}).catch(()=>{$('lkMsg').textContent='Model not found. Upload rider.glb next to index.html.'});
+  cancelAnimationFrame(V.raf);let last=performance.now();
+  const loop=t=>{if(!$('shLook').classList.contains('on')||!$('ov').classList.contains('on')){V.raf=0;return}
+    const w=cv.clientWidth,h=cv.clientHeight;if(w&&(cv.width!==Math.round(w*V.r.getPixelRatio())||V.w!==w)){V.w=w;V.r.setSize(w,h,false);V.cam.aspect=w/h;V.cam.updateProjectionMatrix()}
+    const dt=Math.min(.1,(t-last)/1000);last=t;if(V.drag==null)V.yaw+=dt*.35;V.g.rotation.y=V.yaw;if(V.g.userData.mg)pedal(V.g,dt*7.5,dt*7);V.r.render(V.sc,V.cam);V.raf=requestAnimationFrame(loop)};
+  V.raf=requestAnimationFrame(loop)}
+function lookDraw(){
+  const V=LKV,L=V.look,box=$('lkOpts');box.innerHTML='';$('lkT0').classList.toggle('on',!V.tab);$('lkT1').classList.toggle('on',!!V.tab);
+  const grp=(title,key,opts,sw)=>{const g=document.createElement('div');g.className='lkg';g.innerHTML='<b>'+title+'</b>';const r=document.createElement('div');r.className='lkr';
+    opts.forEach(o=>{const v=Array.isArray(o)?o[0]:o,b=document.createElement('button');b.type='button';if(sw&&v!=='off'){b.className='sw';b.style.background=v;b.setAttribute('aria-label',title+' '+v)}else b.textContent=Array.isArray(o)?o[1]:o;
+      if(L[key]===v)b.classList.add('on');b.onclick=()=>{L[key]=v;lookDraw();if(RM.parts)riderBuild(V.g,L)};r.appendChild(b)});g.appendChild(r);box.appendChild(g)};
+  if(!V.tab){grp('Body','body',[['F','Female'],['M','Male']]);grp('Skin tone','skin',SKINC,1);grp('Hair style','hair',[['Curly','Curly ponytail'],['Braids','Braids'],['Short','Short'],['None','None']]);if(L.hair!=='None')grp('Hair colour','hairC',HAIRC,1);grp('Jersey','jersey',KITC,1);grp('Shorts','shorts',['#16161a','#f5f5f5','#3b82f6','#ef4444','#8b5cf6','#22c55e'],1);grp('Helmet','helmet',KITC,1)}
+  else{grp('Bike type','bike',[['Road','Road'],['TT','Time trial'],['MTB','Mountain']]);grp('Frame colour','frame',KITC,1);grp('Wheels','wheel',[['Spoke','Spoked'],['Deep','Deep rim'],['Disc','Disc']]);grp('Glow trim','trim',[['off','Off'],'#ffcc33','#ff3b3b','#22d3ee','#a3e635','#e879f9','#ffffff'],1)}}
+function lookOpen(){const r=curRider();if(!r){toast('Pick a rider first.');openSheet('shRider');return}LKV.look=lookOf(r.look);LKV.tab=0;openSheet('shLook');lookDraw();lookStart()}
+$('lkT0').onclick=()=>{LKV.tab=0;lookDraw()};$('lkT1').onclick=()=>{LKV.tab=1;lookDraw()};
+$('lkSave').onclick=async()=>{const r=curRider();if(!r)return;r.look=cleanLook(LKV.look);save();closeSheet();toast('Look saved for '+r.name+'.');await pushRider(r)};
+$('lkCancel').onclick=()=>closeSheet();$('rsLook').onclick=$('sLook').onclick=lookOpen;
+/* ---------- settings + rider settings ---------- */
+const curRider=()=>store.riders.find(r=>r.id===store.set.rider);
+function drawSettings(){const n=store.riders.length;$('sRidersN').textContent=n+(n===1?' Rider':' Riders');$('sDot').className='dot'+(bike.on?' ok':bike.demo?' demo':'');$('sBike').textContent=bike.on?'Bike Connected':bike.demo?'Demo Mode':'Bike Not Connected';
+  const at=(store.pos||{})[store.set.rider+':'+store.set.map]||0;$('pfMap').innerHTML='🗺 Map: '+MAPS[store.set.map].name+'<span>›</span>';$('pfDiff').innerHTML='📶 Difficulty: '+DIFF[store.set.diff].name+'<span>›</span>';$('pfDist').innerHTML='📍 Distance: '+fDist(store.set.laps*LAP)+' '+uDist()+'<span>›</span>';
+  $('pfCont').innerHTML='🚩 Long maps start: '+(store.set.cont?'where I left off':'from the start gate')+'<span>⇄</span>';$('abSync').textContent=syncMsg}
+function riderSheet(){const r=curRider();if(!r){toast('Pick a rider first.');openSheet('shRider');return}
+  const R=store.rides.filter(x=>x.rider===r.id&&!x.demo);$('rsAv').textContent=r.name.trim().charAt(0).toUpperCase();$('rsAv').style.color=r.color;$('rsName').textContent=r.name;
+  $('rsStats').textContent=R.length+(R.length===1?' ride':' rides')+'  •  '+R.filter(x=>x.place===1).length+' wins  •  '+R.reduce((a,x)=>a+pts(x),0)+' pts';openSheet('shRSet')}
+async function pushRider(r){try{await api('/riders/'+r.id,'PUT',r);return true}catch(e){toast('Saved on this device. It will not reach other devices until the leaderboard is online.');return false}}
+let edFn=null;
+function askEdit(title,sub,opt,fn){$('edTitle').textContent=title;$('edSub').textContent=sub;const i=$('edIn');i.value=opt.value||'';i.type=opt.pin?'password':'text';i.inputMode=opt.pin?'numeric':'text';i.maxLength=opt.pin?4:14;i.placeholder=opt.ph||'';edFn=fn;openSheet('shEdit');setTimeout(()=>i.focus(),50)}
+$('edForm').onsubmit=async e=>{e.preventDefault();if(edFn&&await edFn($('edIn').value)!==false){edFn=null;drawRiders();drawGo();riderSheet()}};
+$('edCancel').onclick=()=>riderSheet();
+function askConfirm(title,html,yes,fn){$('cfTitle').textContent=title;$('cfText').innerHTML=html;$('cfYes').textContent=yes;$('cfYes').onclick=fn;openSheet('shConf')}
+$('cfNo').onclick=()=>riderSheet();
+$('rsOpen').onclick=riderSheet;
+$('rsEdit').onclick=()=>{const r=curRider();askEdit('Edit Name','Up to 14 characters.',{value:r.name,ph:'Rider name'},async v=>{v=v.trim();if(!v){toast('Type a name.');return false}
+  if(store.riders.some(o=>o!==r&&o.name.toLowerCase()===v.toLowerCase())){toast('That name is taken.');return false}r.name=v;save();await pushRider(r)})};
+$('rsPin').onclick=()=>{const r=curRider();askEdit('Change PIN','Choose a new 4-digit PIN for '+r.name+'.',{pin:true,ph:'4-digit PIN'},async v=>{if(!/^\d{4}$/.test(v)){toast('The PIN must be 4 digits.');return false}
+  r.pin=await hashPin(r.id,v);store.unlocked[r.id]=1;save();if(await pushRider(r))toast('PIN changed.')})};
+$('rsReset').onclick=()=>{const r=curRider();askConfirm('Reset Stats?','This will permanently remove all of <b>'+esc(r.name)+'</b>\'s rides, stats and points. The rider stays. <b style="color:var(--accent)">This cannot be undone.</b>','Reset Stats',async()=>{
+  const mine=store.rides.filter(x=>x.rider===r.id),ts=Date.now();store.rides=store.rides.filter(x=>x.rider!==r.id);Object.keys(store.pos||{}).forEach(k=>{if(k.startsWith(r.id+':'))delete store.pos[k]});
+  store.pend.reset=store.pend.reset||{};store.pend.reset[r.id]=ts;save();closeSheet();refresh();
+  try{await api('/reset/'+r.id,'PUT',ts)}catch(e){}
+  let bad=0;for(const x of mine)if(!x.demo){try{await api('/rides/'+String(x.id),'DELETE')}catch(e){bad++}}
+  toast(bad?'Stats reset on this device. The leaderboard is offline, so shared rides may come back.':'Stats reset for '+r.name+'.');sync()})};
+$('rsDel').onclick=()=>{const r=curRider();askConfirm('Delete Rider?','This will permanently remove <b>'+esc(r.name)+'</b> and all of their rides, stats and points, on every device. <b style="color:var(--accent)">This cannot be undone.</b>','🗑  Delete Rider',()=>{
+  store.riders=store.riders.filter(x=>x!==r);store.rides=store.rides.filter(x=>x.rider!==r.id);store.pend.gone.push(r.id);store.set.rider=null;save();closeSheet();refresh();drawSettings();toast(r.name+' was deleted.');sync()})};
+$('sBack').onclick=$('nsRide').onclick=()=>$('backBtn').click();$('nsBoard').onclick=()=>$('boardBtn').click();$('nsStats').onclick=()=>openSheet('shStats');
+$('sRiders').onclick=()=>openSheet('shRider');$('sConn').onclick=()=>openSheet('shBike');$('sPref').onclick=()=>{drawSettings();openSheet('shPref')};$('sAbout').onclick=()=>{drawSettings();openSheet('shAbout')};
+$('pfMap').onclick=()=>openSheet('shMap');$('pfDiff').onclick=()=>openSheet('shDiff');$('pfDist').onclick=()=>openSheet('shDist');$('pfCont').onclick=()=>{store.set.cont=!store.set.cont;save();drawSetup();drawSettings()};
 $('addRider').onsubmit=async e=>{e.preventDefault();const n=$('riderName').value.trim(),p=$('riderPin').value;if(!n)return;
   if(!/^\d{4}$/.test(p)){toast('Choose a 4-digit PIN for this rider.');return}
   if(store.riders.some(r=>r.name.toLowerCase()===n.toLowerCase())){toast('That name is taken.');return}
   const id='r'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
   const r={id,name:n,color:RCOL[store.riders.length%RCOL.length],pin:await hashPin(id,p)};store.riders.push(r);store.unlocked[id]=1;store.set.rider=id;$('riderName').value='';$('riderPin').value='';save();drawRiders();drawGo();closeSheet();sync()};
-$('unitBtn').onclick=()=>{store.set.unit=mi()?'km':'mi';save();drawSetup()};
+$('sUnits').onclick=()=>{store.set.unit=mi()?'km':'mi';save();drawSetup()};
 $('btBike').onclick=connectBike;$('btHr').onclick=connectHr;
 $('btDemo').onclick=()=>{bike.demo=!bike.demo;drawBike()};
 $('boardBtn').onclick=$('rBoardBtn').onclick=()=>{drawBoard();show('board');sync()};
@@ -475,8 +594,8 @@ function drawBoard(){
 }
 function boardTab(log){$('tabStand').classList.toggle('on',!log);$('tabLog').classList.toggle('on',log);$('pStand').style.display=log?'none':'';$('pLog').style.display=log?'':'none'}
 $('tabStand').onclick=()=>boardTab(false);$('tabLog').onclick=()=>boardTab(true);$('lbWho').onchange=()=>{drawBoard();if($('lbWho').value)boardTab(true)};
-$('nbRide').onclick=$('rBack').onclick=$('rHome').onclick=$('nrRide').onclick=()=>$('backBtn').click();$('nrBoard').onclick=()=>$('rBoardBtn').click();$('nrSet').onclick=()=>openSheet('shSet');$('rLogBtn').onclick=()=>{$('rBoardBtn').click();boardTab(true)};
-$('nbRide').onclick=()=>$('backBtn').click();$('nbStats').onclick=()=>openSheet('shStats');$('nbSet').onclick=()=>openSheet('shSet');
+$('nbRide').onclick=$('rBack').onclick=$('rHome').onclick=$('nrRide').onclick=()=>$('backBtn').click();$('nrBoard').onclick=()=>$('rBoardBtn').click();$('nrSet').onclick=()=>$('navSet').click();$('rLogBtn').onclick=()=>{$('rBoardBtn').click();boardTab(true)};
+$('nbRide').onclick=()=>$('backBtn').click();$('nbStats').onclick=()=>openSheet('shStats');$('nbSet').onclick=()=>$('navSet').click();
 const ord=n=>n+(['th','st','nd','rd'][n%10>3||Math.floor(n/10)%10===1?0:n%10]||'th');
 $('csvBtn').onclick=async()=>{const name=id=>(store.riders.find(r=>r.id===id)||{name:'removed'}).name;
   const csv=['date,rider,map,difficulty,confirmed_level,verified,place,distance_m,time_s,avg_speed_kmh,max_speed_kmh,avg_cadence_rpm,avg_power_w,avg_knob,pct_on_target,kcal,demo,points,turbo_gates_hit,turbo_gates_passed,best_streak'].concat(store.rides.map(x=>[new Date(x.t).toISOString(),JSON.stringify(name(x.rider)),x.map,x.diff,x.confirmed,x.verified,x.dnf?'DNF':x.place,Math.round(x.dist),Math.round(x.time),x.avgV.toFixed(2),x.maxV.toFixed(2),x.avgCad?x.avgCad.toFixed(0):'',x.avgPow?x.avgPow.toFixed(0):'',x.avgRes!=null?x.avgRes.toFixed(0):'',x.pct!=null?Math.round(x.pct*100):'',x.kcal||'',x.demo,pts(x),x.gates||0,x.gatesTot||0,(1+(x.streak||0)).toFixed(1)].join(','))).join('\n');
@@ -808,10 +927,58 @@ function moveParticles(dt){
   for(let k=0;k<v.length;k+=3){v[k]=w(v[k]-dx,22);v[k+1]=w(v[k+1]-dy+P.vy*dt,12);v[k+2]=w(v[k+2]-dz,22)}
   a.needsUpdate=true;P.ps.position.copy(rp);
 }
-/* low-poly cyclist; forward is -Z, origin on the ground */
+/* ---------- rider + bike model (rider.glb) ---------- */
+const LOOK0={body:'F',skin:'#7d4e2d',hair:'Curly',hairC:'#120b07',jersey:'#f2ad14',shorts:'#16161a',helmet:'#f2ad14',bike:'Road',frame:'#f2ad14',wheel:'Spoke',trim:'#ffcc33'};
+const LK={body:['F','M'],hair:['Curly','Braids','Short','None'],bike:['Road','TT','MTB'],wheel:['Spoke','Deep','Disc']};
+const KITC=['#f2ad14','#ef4444','#f97316','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#f5f5f5','#16161a'],SKINC=['#f6d7bd','#e3b08a','#c68a5e','#9a6238','#7d4e2d','#3f2616'],HAIRC=['#120b07','#3a2212','#7a4a1e','#c9a24a','#b23a1e','#d9d9d9','#ec4899','#3b82f6'];
+function cleanLook(l){if(!l||typeof l!=='object')return null;const o={};for(const k in LOOK0){const v=l[k];if(LK[k]){if(LK[k].includes(v))o[k]=v}else if(v==='off'&&k==='trim')o[k]=v;else if(/^#[0-9a-f]{6}$/i.test(v))o[k]=v}return o}
+const lookOf=l=>Object.assign({},LOOK0,cleanLook(l)||{});
+function rivalLook(k,color){return{body:k%2?'M':'F',skin:SKINC[(k*2+1)%6],hair:['Short','Braids','None','Curly','Short'][k%5],hairC:HAIRC[k%4],jersey:color,shorts:'#16161a',helmet:k%2?'#f5f5f5':color,bike:'Road',frame:k%2?'#16161a':color,wheel:['Spoke','Deep','Spoke','Disc','Deep'][k%5],trim:color}}
+const RM={parts:null,p:null};
+function riderLoad(){if(!RM.p)RM.p=(async()=>{await routeLoaders();const g=await new Promise((ok,no)=>ROUTE.gl.load('rider.glb',ok,undefined,no));const P={};g.scene.traverse(o=>{if(o.isMesh)P[o.name]=o.geometry});if(!P.TorsoF||!P.Thigh)throw new Error('rider.glb incomplete');RM.parts=P})().catch(e=>{console.warn('rider model not loaded',e);setTimeout(()=>{RM.p=null},8000);throw e});return RM.p}
+function lookMat(L){
+  const c=[L.jersey,'#121216',L.shorts,L.helmet,L.skin,L.hairC,L.frame,L.trim==='off'?'#8a8d96':L.trim,'#0c0c0e','#101014','#101014','#06060a','#8a8d96','#0e0e12','#101014','#ff2a1a'];
+  const a=new Uint8Array(64),e=new Uint8Array(64),col=new THREE.Color();
+  c.forEach((h,i)=>{col.set(h);const q=col.getHex(THREE.SRGBColorSpace);a.set([q>>16&255,q>>8&255,q&255,255],i*4);const g=i===15?1:i===7&&L.trim!=='off'?.75:0;e.set([(q>>16&255)*g,(q>>8&255)*g,(q&255)*g,255],i*4)});
+  const tx=d=>{const t=new THREE.DataTexture(d,16,1,THREE.RGBAFormat);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;return t};
+  return new THREE.MeshLambertMaterial({map:tx(a),emissiveMap:tx(e),emissive:'#ffffff'})}
+const _q=new THREE.Vector3(),_y=new THREE.Vector3(0,1,0);
+function aim(m,ax,ay,az,bx,by,bz){m.position.set(ax,ay,az);m.quaternion.setFromUnitVectors(_y,_q.set(bx-ax,by-ay,bz-az).normalize())}
+function mergeGeo(ms){let nv=0,ni=0;ms.forEach(m=>{m.updateMatrix();nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count});
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new(nv>65535?Uint32Array:Uint16Array)(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3();let o=0,q=0;
+  ms.forEach(m=>{const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,ix=g.index;nm.getNormalMatrix(m.matrix);
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix);P.set([v.x,v.y,v.z],(o+i)*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],(o+i)*3);U[(o+i)*2]=uv.getX(i);U[(o+i)*2+1]=uv.getY(i)}
+    for(let i=0;i<ix.count;i++)I[q++]=ix.getX(i)+o;o+=p.count});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));return g}
+function riderFree(g){const u=g.userData;if(!u||!u.mg)return;g.remove(u.mg);(u.own||[]).forEach(x=>x.dispose());u.mm.map.dispose();u.mm.emissiveMap.dispose();u.mm.dispose();u.mg=null}
+const HANDS={Road:[.2,1.02,-.5],TT:[.06,1.05,-.57],MTB:[.31,1.07,-.37]};
+function riderBuild(g,look){
+  const P=RM.parts,u=g.userData;if(!P)return;const L=lookOf(look);
+  riderFree(g);
+  (u.fb||[]).forEach(o=>o.visible=false);
+  const mat=u.mm=lookMat(L),mg=u.mg=new THREE.Group(),st=[],hs=[],add=(n,par)=>{const m=new THREE.Mesh(P[n],mat);if(Array.isArray(par))par.push(m);else mg.add(m);return m};
+  const male=L.body==='M',k=male?1.08:1,vis=u.head?u.head.visible:true;
+  add('Torso'+L.body,st);add('Head',hs);add('Helmet',hs);if(L.hair!=='None')add('Hair'+L.hair,hs);
+  add('Frame'+L.bike,st);u.wh=[.52,-.52].map(z=>{const w=add('Wheel'+L.wheel);w.position.set(0,.34,z);w.scale.x=L.bike==='MTB'?1.9:1;return w});
+  u.ck=add('Crank');u.ck.position.set(0,.32,.1);
+  u.lg=[-1,1].map(s=>{const o={s,th:add('Thigh'),sh:add('Shin'),ft:add('Foot')};o.th.scale.set(k,1,k);o.sh.scale.set(k,1,k);return o});
+  const hd=HANDS[L.bike],sx=male?.205:.185;
+  [-1,1].forEach(s=>{const ua=add('UpArm',st),fa=add('ForeArm',st);ua.scale.set(k,1,k);fa.scale.set(k,1,k);
+    const A=new THREE.Vector3(s*sx,1.375,-.13),B=new THREE.Vector3(s*hd[0],hd[1],hd[2]),d=B.clone().sub(A),Ln=Math.min(d.length(),.59),un=d.normalize(),x=Ln/2,h=Math.sqrt(Math.max(0,.09-x*x));
+    const pole=new THREE.Vector3(s*.7,-.6,.35);pole.addScaledVector(un,-pole.dot(un)).normalize();const E=A.clone().addScaledVector(un,x).addScaledVector(pole,h),Wr=A.clone().addScaledVector(un,Ln);
+    aim(ua,A.x,A.y,A.z,E.x,E.y,E.z);aim(fa,E.x,E.y,E.z,Wr.x,Wr.y,Wr.z)});
+  const gs=mergeGeo(st),gh=mergeGeo(hs),head=new THREE.Mesh(gh,mat);head.position.set(0,1.52,-.235);head.visible=vis;u.head=head;u.own=[gs,gh];mg.add(new THREE.Mesh(gs,mat),head);
+  g.add(mg);pedal(g,0,0)}
+function pedalModel(u,roll){
+  u.ck.rotation.x=-u.crank;if(roll)u.wh.forEach(w=>w.rotation.x-=roll/.34);
+  u.lg.forEach(L=>{const a=u.crank+(L.s>0?Math.PI:0),x=L.s*.11,py=.32+.17*Math.sin(a),pz=.1+.17*Math.cos(a),ay=py+.105,az=pz+.085,hy=.98,hz=.24;
+    const dy=ay-hy,dz=az-hz,d=Math.min(.88,Math.hypot(dy,dz))||.01,off=Math.sqrt(Math.max(0,.2025-d*d/4));
+    let ny=-dz,nz=dy;if(nz>0){ny=-ny;nz=-nz}const n=Math.hypot(ny,nz)||1,ky=hy+dy/2+ny/n*off,kz=hz+dz/2+nz/n*off;
+    aim(L.th,L.s*.088,hy,hz,x,ky,kz);aim(L.sh,x,ky,kz,x,ay,az);L.ft.position.set(x,py,pz)})}
+/* low-poly cyclist (shown until rider.glb loads); forward is -Z, origin on the ground */
 let CYL;const UP3=()=>W.up||(W.up=new THREE.Vector3(0,1,0)),_d=()=>W.d||(W.d=new THREE.Vector3());
 function setBar(b,ax,ay,az,bx,by,bz){const d=_d().set(bx-ax,by-ay,bz-az),l=d.length()||.001;b.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);b.quaternion.setFromUnitVectors(UP3(),d.divideScalar(l));b.scale.set(b.userData.r,l,b.userData.r)}
-function makeRider(color,label){
+function makeRider(color,label,look){
   CYL=CYL||new THREE.CylinderGeometry(1,1,1,6);
   const g=new THREE.Group(),mat=c=>new THREE.MeshLambertMaterial({color:c}),fm=mat('#22262e'),jm=mat(color),sk=mat('#d9a47a'),dk=mat('#1c1f26');
   const bar=(mt,r,pts)=>{const b=new THREE.Mesh(CYL,mt);b.userData.r=r;if(pts)setBar(b,...pts);g.add(b);return b};
@@ -821,13 +988,13 @@ function makeRider(color,label){
   bar(jm,.13,[0,.98,.24,0,1.36,-.14]);
   [-1,1].forEach(s=>bar(jm,.045,[s*.17,1.33,-.12,s*.2,1.03,-.42]));
   const head=new THREE.Group(),h=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),sk),hl=new THREE.Mesh(new THREE.SphereGeometry(.13,10,6,0,6.3,0,1.7),jm);hl.position.y=.02;head.add(h,hl);head.position.set(0,1.5,-.2);g.add(head);
-  g.userData={head,legs:[-1,1].map(s=>({s,th:bar(dk,.065),sh:bar(sk,.05)})),crank:Math.random()*6};
+  g.userData={head,legs:[-1,1].map(s=>({s,th:bar(dk,.065),sh:bar(sk,.05)})),crank:Math.random()*6};g.userData.fb=g.children.slice();
   if(label){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(10,14,22,.75)';x.beginPath();x.roundRect(4,8,248,48,16);x.fill();x.fillStyle=color;x.beginPath();x.arc(34,32,11,0,7);x.fill();x.fillStyle='#fff';x.font='700 30px system-ui,sans-serif';x.textBaseline='middle';x.fillText(label,56,34);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));sp.scale.set(1.5,.375,1);sp.position.y=2.05;g.add(sp)}
-  pedal(g,0);return g;
+  pedal(g,0);if(RM.parts)riderBuild(g,look);else riderLoad().then(()=>riderBuild(g,look)).catch(()=>{});return g;
 }
-function pedal(g,da){
-  const u=g.userData;u.crank+=da;
+function pedal(g,da,roll){
+  const u=g.userData;u.crank+=da;if(u.mg){pedalModel(u,roll);return}
   u.legs.forEach(L=>{const a=u.crank+(L.s>0?Math.PI:0),x=L.s*.11,py=.32+.17*Math.sin(a),pz=.1+.17*Math.cos(a),hy=.98,hz=.24;
     let dy=py-hy,dz=pz-hz,d=Math.min(.88,Math.hypot(dy,dz));const off=Math.sqrt(Math.max(0,.45*.45-d*d/4));
     let ny=-dz,nz=dy;if(nz>0){ny=-ny;nz=-nz}const n=Math.hypot(ny,nz)||1,ky=(hy+py)/2+ny/n*off,kz=(hz+pz)/2+nz/n*off;
@@ -896,12 +1063,12 @@ function startRace(R){
   const me=store.riders.find(r=>r.id===store.set.rider),D=DIFF[store.set.diff],RV=rivalRange(store.set.diff,me.id);
   buildWorld(store.set.map);
   {const T=W.T,gl=store.set.laps*LAP;let off=0;if(T.L){if(R&&R.g&&R.g.off!=null)off=R.g.off;else if(store.set.cont){off=(store.pos||{})[me.id+':'+store.set.map]||0;if(off>=T.L-50||(!T.loop&&off+gl>T.L))off=0}}T.off=off;G.vt=null}
-  (G.models||[]).forEach(o=>W.scene.remove(o));G.models=[];
+  (G.models||[]).forEach(o=>{W.scene.remove(o);riderFree(o)});G.models=[];
   const rr=rnd(Date.now()&0xffff);
   Object.assign(G,{state:'ready',pt:null,gr:0,po:0,eff:null,me,diff:store.set.diff,D,goal:store.set.laps*LAP,d:0,v:0,t:0,cd:0,move:0,sumV:0,maxV:0,sumCad:0,sumPow:0,nPow:0,sumRes:0,resT:0,ok:{easy:0,normal:0,hard:0,legend:0},samples:[],nextS:0,finished:0,kj:0,hudT:0,place:1,paused:false,arm:false,still:0,snapT:5,demo:bike.demo,real:0,avg:0,turbo:0,charge:0,zone:false,gate:null,hits:0,sm:0,streakT:0,offT:0,lvl:0,bestLvl:0,popT:0,gates:genGates(store.set.laps*LAP),best:bike.demo?null:bestTime(me.id,store.set.map,store.set.laps,store.set.diff),
-    ai:RIVALS.map(([name,color],k)=>({name,color,lane:LANES[k],d:0,v:0,base:lerp(RV[0],RV[1],k/4)+(rr()-.5),climber:k%2===1,p1:rr()*6,p2:rr()*6,fin:0,model:makeRider(color,name)}))});
+    ai:RIVALS.map(([name,color],k)=>({name,color,lane:LANES[k],d:0,v:0,base:lerp(RV[0],RV[1],k/4)+(rr()-.5),climber:k%2===1,p1:rr()*6,p2:rr()*6,fin:0,model:makeRider(color,name,rivalLook(k,color))}))});
   G.ai.forEach(a=>{W.scene.add(a.model);G.models.push(a.model)});
-  G.pm=makeRider(me.color);W.scene.add(G.pm);G.models.push(G.pm);
+  G.pm=makeRider(me.color,null,me.look);W.scene.add(G.pm);G.models.push(G.pm);
   $('demoCtl').style.display=bike.demo?'block':'none';$('dSpd').value=0;$('startBtn').hidden=false;
   setMsg(bike.demo?'Slide speed up to start':'Pedal to start');
   $('pauseBtn').textContent='⏸ Pause';
@@ -979,8 +1146,8 @@ function frame(){
     if(G.d>=G.goal){G.finS={t:G.t,d:G.d};G.finT=3.5;G.state='done';G.turbo=0;setMsg('FINISH!')}
   }
   // place everyone
-  place(G.pm,G.d,.6,T);pedal(G.pm,(B.cad||G.v*2.6)/60*6.283*dt*(G.v>.5?1:0));
-  G.ai.forEach(a=>{place(a.model,a.d,a.lane,T);pedal(a.model,a.v*2.6/60*6.283*dt)});
+  place(G.pm,G.d,.6,T);pedal(G.pm,(B.cad||G.v*2.6)/60*6.283*dt*(G.v>.5?1:0),G.v*dt);
+  G.ai.forEach(a=>{place(a.model,a.d,a.lane,T);pedal(a.model,a.v*2.6/60*6.283*dt,a.v*dt)});
   const vr=W.r.xr.isPresenting,first=vr||store.set.cam==='first';
   W.rig.position.copy(G.pm.position);W.rig.position.y+=1.5;W.rig.rotation.set(0,G.pm.rotation.y,0);
   G.pm.userData.head.visible=!first;
