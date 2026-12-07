@@ -957,7 +957,7 @@ function riderBuild(g,look){
   riderFree(g);
   (u.fb||[]).forEach(o=>o.visible=false);
   const mat=u.mm=lookMat(L),mg=u.mg=new THREE.Group(),st=[],hs=[],add=(n,par)=>{const m=new THREE.Mesh(P[n],mat);if(Array.isArray(par))par.push(m);else mg.add(m);return m};
-  const male=L.body==='M',k=male?1.08:1,vis=u.head?u.head.visible:true;
+  const male=L.body==='M',k=male?1.08:1;
   add('Torso'+L.body,st);add('Head',hs);add('Helmet',hs);if(L.hair!=='None')add('Hair'+L.hair,hs);
   add('Frame'+L.bike,st);u.wh=[.52,-.52].map(z=>{const w=add('Wheel'+L.wheel);w.position.set(0,.34,z);w.scale.x=L.bike==='MTB'?1.9:1;return w});
   u.ck=add('Crank');u.ck.position.set(0,.32,.1);
@@ -967,7 +967,7 @@ function riderBuild(g,look){
     const A=new THREE.Vector3(s*sx,1.375,-.13),B=new THREE.Vector3(s*hd[0],hd[1],hd[2]),d=B.clone().sub(A),Ln=Math.min(d.length(),.59),un=d.normalize(),x=Ln/2,h=Math.sqrt(Math.max(0,.09-x*x));
     const pole=new THREE.Vector3(s*.7,-.6,.35);pole.addScaledVector(un,-pole.dot(un)).normalize();const E=A.clone().addScaledVector(un,x).addScaledVector(pole,h),Wr=A.clone().addScaledVector(un,Ln);
     aim(ua,A.x,A.y,A.z,E.x,E.y,E.z);aim(fa,E.x,E.y,E.z,Wr.x,Wr.y,Wr.z)});
-  const gs=mergeGeo(st),gh=mergeGeo(hs),head=new THREE.Mesh(gh,mat);head.position.set(0,1.52,-.235);head.visible=vis;u.head=head;u.own=[gs,gh];mg.add(new THREE.Mesh(gs,mat),head);
+  const gs=mergeGeo(st),gh=mergeGeo(hs),head=new THREE.Mesh(gh,mat);head.position.set(0,1.52,-.235);u.head=head;u.own=[gs,gh];mg.add(new THREE.Mesh(gs,mat),head);
   g.add(mg);pedal(g,0,0)}
 function pedalModel(u,roll){
   u.ck.rotation.x=-u.crank;if(roll)u.wh.forEach(w=>w.rotation.x-=roll/.34);
